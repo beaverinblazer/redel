@@ -9,10 +9,10 @@ export function Moved({ host, storage }: { host: string; storage: KeyValueStorag
   const [dismissed, setDismissed] = useState(() => storage.getItem(MOVED_DISMISSED_KEY) !== null);
   if (host !== OLD_HOST || dismissed) return null;
   return (
-    <aside class="offer" aria-label="New address">
+    <aside class="line" aria-label="New address">
       <p class="aside">
-        Redel&apos;s home is now <a href={HOME}>{HOME}</a>. Export and Import, in{" "}
-        <a href="#/settings">Settings</a>, bring your progress along.
+        Redel&apos;s home is now <a href={HOME}>{HOME}</a>. To bring your progress along: Export
+        here, in <a href="#/settings">Settings</a>, and Import there.
       </p>
       <button
         type="button"

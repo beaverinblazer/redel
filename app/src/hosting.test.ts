@@ -168,11 +168,11 @@ describe("the page a search engine or a shared link reads", () => {
   });
 
   it("a shared link has its title, description, address and picture", () => {
-    for (const name of ["type", "site_name", "url", "title", "description", "image"])
+    for (const name of ["type", "url", "title", "description", "image"])
       edit("index.html", `property="og:${name}"`, `property="x:${name}"`);
     edit("index.html", "summary_large_image", "summary");
     edit("index.html", 'property="og:image:alt"', 'property="x:alt"');
-    expect(problems()).toHaveLength(8);
+    expect(problems()).toHaveLength(7);
   });
 
   it("the shared picture is 1200 by 630", () => {
@@ -186,8 +186,8 @@ describe("the page a search engine or a shared link reads", () => {
   it("the JSON-LD claims no rating or anything else not agreed", () => {
     edit(
       "index.html",
-      '"isAccessibleForFree": true,',
-      '"isAccessibleForFree": true, "aggregateRating": { "ratingValue": 5 },',
+      '"operatingSystem": "Any",',
+      '"operatingSystem": "Any", "aggregateRating": { "ratingValue": 5 },',
     );
     expect(problems()).toContain(`index.html: ${JSON_LD}`);
   });

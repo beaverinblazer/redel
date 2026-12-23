@@ -2,8 +2,11 @@ import { gzipSync } from "node:zlib";
 import { z } from "zod";
 import { HOME } from "../src/home.ts";
 
-/** Compressed; the page was 456 bytes before it had anything for a search engine to read. */
-export const MAX_PAGE_BYTES = 456 + 1024;
+/**
+ * Compressed. The page was 445 bytes before it had anything for a search engine to read, and the
+ * first load may grow by 1 kB; the app's line at the old address takes 200 of that.
+ */
+export const MAX_PAGE_BYTES = 445 + 795;
 /** The picture of a shared link, as Open Graph and X show it. */
 export const SHARE_PICTURE = "share.png";
 export const SHARE_SIZE = [1200, 630] as const;
@@ -35,31 +38,30 @@ const words = (html: string): string =>
     .trim();
 
 /** What the JSON-LD may say: strict, so a rating or a made-up figure is refused. */
-const JsonLd = z.tuple([
-  z.strictObject({
-    "@context": z.literal("https://schema.org"),
-    "@type": z.literal("WebSite"),
-    name: z.literal("Redel"),
-    url: z.literal(`${HOME}/`),
-  }),
-  z.strictObject({
-    "@context": z.literal("https://schema.org"),
-    "@type": z.literal("WebApplication"),
-    name: z.literal("Redel"),
-    url: z.literal(`${HOME}/`),
-    description: z.string().min(1),
-    image: z.literal(`${HOME}/${SHARE_PICTURE}`),
-    applicationCategory: z.literal("EducationalApplication"),
-    operatingSystem: z.literal("Any"),
-    inLanguage: z.literal("en"),
-    isAccessibleForFree: z.literal(true),
-    offers: z.strictObject({
-      "@type": z.literal("Offer"),
-      price: z.literal(0),
-      priceCurrency: z.literal("EUR"),
+const JsonLd = z.strictObject({
+  "@context": z.literal("https://schema.org"),
+  "@graph": z.tuple([
+    z.strictObject({
+      "@type": z.literal("WebSite"),
+      name: z.literal("Redel"),
+      url: z.literal(`${HOME}/`),
     }),
-  }),
-]);
+    z.strictObject({
+      "@type": z.literal("WebApplication"),
+      name: z.literal("Redel"),
+      url: z.literal(`${HOME}/`),
+      description: z.string().min(1),
+      image: z.literal(`${HOME}/${SHARE_PICTURE}`),
+      applicationCategory: z.literal("EducationalApplication"),
+      operatingSystem: z.literal("Any"),
+      offers: z.strictObject({
+        "@type": z.literal("Offer"),
+        price: z.literal(0),
+        priceCurrency: z.literal("EUR"),
+      }),
+    }),
+  ]),
+});
 
 const parsed = (text: string): unknown => {
   try {
@@ -96,7 +98,6 @@ export function pageProblems(html: string): string[] {
 
   const shared: Record<string, string> = {
     "og:type": "website",
-    "og:site_name": "Redel",
     "og:url": `${HOME}/`,
     "og:title": title,
     "og:description": description,
@@ -114,7 +115,7 @@ export function pageProblems(html: string): string[] {
   );
   need(data.success, "its JSON-LD is missing, broken or says more than is agreed");
   need(
-    data.success && data.data[1].description === description,
+    data.success && data.data["@graph"][1].description === description,
     "its JSON-LD describes the app in other words than the page",
   );
 

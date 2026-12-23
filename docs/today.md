@@ -24,7 +24,8 @@ One of the four tabs: **Learn** (this screen), Patterns, Progress and Help.
 - **The course** (on a laptop only; a phone has it on Progress): sentences met, of all.
 - When they apply: the unit 4 suggestion under the blue card, the story offer under the day, and
   last the backup reminder (`docs/progress.md`), the offline download's count and the install offer
-  (`docs/offline.md`).
+  (`docs/offline.md`). Before these three, at the app's old address only, one line on where its home
+  is now (`docs/hosting.md`); **Hide** puts it away for good.
 
 Settings opens from the icon at the top. The first-run intro, shown before Learn on a device's first
 visit, and Help are `docs/help.md`.
