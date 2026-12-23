@@ -25,9 +25,10 @@ Nothing of the service is loaded, and nothing is asked of it before Send.
 
 Whoever changes any of this changes the words of the form and Help's "What is sent" too.
 
-A form with words or files not yet sent, or a message on its way, holds a new version back
-(`app/src/pwa/hold.ts`), since switching to it reloads the app. When a message can't be sent, the
-form says why and keeps the words, for as long as the screen is open.
+A form with words or files not yet sent, a message on its way, and the thanks until the form is left
+hold a new version back (`app/src/pwa/hold.ts`), since switching to it reloads the app. When a
+message can't be sent, the form says why and keeps the words, for as long as the page or card is
+open; while it sends, it says to stay until then.
 
 **The flag is something else** (`docs/card.md`): it is kept with the progress on the device and
 sent nowhere.

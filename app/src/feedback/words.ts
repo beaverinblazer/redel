@@ -29,7 +29,12 @@ export const FAILURES: Record<Failure, string> = {
   refused: "The service does not take messages right now. Try again another day.",
   broken: "Something went wrong at the service. Try again in a few minutes.",
 };
-export const STILL_HERE = "Your words are still here, as long as you stay on this page.";
+/** Under Send until the answer comes. */
+export const SENDING =
+  "Sending… Stay here until it has arrived. If you leave and it fails, your words are lost.";
+/** A sentence's card goes when it is graded, though the page stays. */
+export const stillHere = (what: string | undefined) =>
+  `Your words are still here, as long as you stay on this ${what === "sentence" ? "card" : "page"}.`;
 
 export const FILE_LIMITS = `Up to ${String(MOST_FILES)} files of ${String(MOST_MEGABYTES)} MB: pictures, videos or a PDF. Place and camera data are taken out of pictures.`;
 export const AS_IT_WAS =

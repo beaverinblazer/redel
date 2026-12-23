@@ -15,10 +15,11 @@ import {
   KIND_WORDS,
   NO_WORDS,
   REFUSALS,
-  STILL_HERE,
+  SENDING,
   THANKS,
   TOO_MANY_FILES,
   WHO_READS_IT,
+  stillHere,
   tooLong,
   whatIsSent,
 } from "./words.ts";
@@ -52,8 +53,9 @@ export function FeedbackForm({ about }: { about?: About | undefined }) {
   const box = useRef<HTMLTextAreaElement>(null);
   const chooser = useRef<HTMLInputElement>(null);
   const thanks = useRef<HTMLParagraphElement>(null);
-  // Half written or on its way, it would be lost if a new version reloaded the app.
-  const hold = useHeldUpdates(step === "reading" || words !== "" || files.length > 0);
+  const [wasSent, setWasSent] = useState(false);
+  // A new version reloads the app: it would take away what is written, or the thanks before they are read.
+  const hold = useHeldUpdates(wasSent || step === "reading" || words !== "" || files.length > 0);
   // The form goes away when it is sent, so the keyboard moves on to the thanks.
   useEffect(() => {
     if (step === "sent") thanks.current?.focus();
@@ -103,7 +105,7 @@ export function FeedbackForm({ about }: { about?: About | undefined }) {
       return;
     }
     setStep("sending");
-    setSaid("Sending…");
+    setSaid(SENDING);
     // Held apart from the form, which may be left before the answer comes.
     const release = hold();
     const outcome = await send({
@@ -116,11 +118,12 @@ export function FeedbackForm({ about }: { about?: About | undefined }) {
     if (outcome === "sent") {
       setWords("");
       setFiles([]);
+      setWasSent(true);
       setStep("sent");
       return;
     }
     setStep("writing");
-    setSaid(`${FAILURES[outcome]} ${STILL_HERE}`);
+    setSaid(`${FAILURES[outcome]} ${stillHere(about?.kind)}`);
   };
   const again = () => {
     setKind("problem");

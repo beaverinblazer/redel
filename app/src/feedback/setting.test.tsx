@@ -38,6 +38,16 @@ it("the app has its feedback and its coffee link from the one setting", async ()
   expect(on?.coffee).toBe("https://example.com/");
 });
 
+it("a message names the version that Help says", async () => {
+  const asked = vi.fn<typeof fetch>(() => Promise.resolve(new Response("{}")));
+  const app = await givenBy(true, "");
+  document.head.innerHTML = '<meta name="version" content="412 · 23 December 2026" />';
+  vi.stubGlobal("fetch", asked);
+  await app?.feedback?.({ kind: "idea", words: "x", files: [], about: undefined });
+  expect(asked.mock.lastCall?.[1]?.body).toContain('"appVersion":"412 · 23 December 2026"');
+  document.head.innerHTML = "";
+});
+
 it("the dev server sends to the stand-in on this computer, and only a build to the service", async () => {
   const asked = vi.fn<typeof fetch>(() => Promise.resolve(new Response("{}")));
   const message = { kind: "idea", words: "x", files: [], about: undefined } as const;

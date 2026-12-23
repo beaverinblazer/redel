@@ -160,14 +160,24 @@ describe("the form for feedback", () => {
     },
   );
 
-  it("says that it is sending, and sends once however often it is pressed", async () => {
+  it("on a card says that its words last as long as the card", async () => {
+    send.mockResolvedValue("offline");
+    show({ kind: "sentence", id: "u01-l01-s01", title: "Tere!" });
+    write("Wrong");
+    pressSend();
+    await screen.findByText(/as long as you stay on this card\.$/);
+  });
+
+  it("says that it is sending, and that leaving may lose the words, and sends once however often it is pressed", async () => {
     let end: ((outcome: "sent") => void) | undefined;
     send.mockReturnValue(new Promise((resolve) => (end = resolve)));
     show();
     write("Good");
     pressSend();
     pressSend();
-    expect(document.querySelector(".said")?.textContent).toBe("Sending…");
+    expect(document.querySelector(".said")?.textContent).toBe(
+      "Sending… Stay here until it has arrived. If you leave and it fails, your words are lost.",
+    );
     expect(box().readOnly).toBe(true);
     expect(send).toHaveBeenCalledOnce();
     end?.("sent");
@@ -236,11 +246,13 @@ describe("the files in it", () => {
 });
 
 describe("a new version, which reloads the app", () => {
-  const release = vi.fn<() => void>();
-  const hold = vi.fn(() => release);
+  // New for each test: the last one's form lets go a moment after its test has ended.
+  let release = vi.fn<() => void>();
+  let hold = vi.fn(() => release);
   beforeEach(() => {
-    release.mockReset();
-    hold.mockClear();
+    const mine = vi.fn<() => void>();
+    release = mine;
+    hold = vi.fn(() => mine);
   });
   const showHeld = () =>
     render(
@@ -267,9 +279,20 @@ describe("a new version, which reloads the app", () => {
     expect(held()).toBe(1);
     pressSend();
     expect(held()).toBe(1);
-    write("Look");
+  });
+
+  it("waits while the thanks are read, and for another message, until the form is left", async () => {
+    const { unmount } = showHeld();
+    write("Good");
     pressSend();
     await screen.findByText(/^Thank you/);
+    // Longer than any effect takes.
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(held()).toBe(1);
+    fireEvent.click(screen.getByRole("button", { name: "Write another" }));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(held()).toBe(1);
+    unmount();
     await waitFor(() => {
       expect(held()).toBe(0);
     });

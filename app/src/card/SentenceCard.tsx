@@ -357,7 +357,7 @@ function Card(props: SentenceCardProps) {
       )}
       {/* Folded away with the flag and not taken out, or its words would be lost. */}
       {takesReports && (
-        <div class="card-report surface" hidden={flag === "closed"}>
+        <div class="card-report surface" tabIndex={-1} hidden={flag === "closed"}>
           <p class="card-note">A report is sent to us, and anybody can read it.</p>
           <ReportProblem about={{ kind: "sentence", id: sentence.id, title: sentence.et }} />
         </div>
@@ -708,7 +708,7 @@ export function isTyping(target: EventTarget | null): boolean {
     target instanceof HTMLTextAreaElement ||
     target instanceof HTMLSelectElement ||
     (target instanceof HTMLElement &&
-      (target.isContentEditable || target.closest(".report-inside") !== null))
+      (target.isContentEditable || target.closest(".report-inside, .card-report") !== null))
   );
 }
 
