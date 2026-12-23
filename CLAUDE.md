@@ -1,18 +1,18 @@
 # Redel: how to work here
 
-Redel is a personal web app that takes one learner from zero Estonian to the state B1 exam,
-through sentence ladders with every word shown in its parts. What is in and out:
-`docs/product.md`. The exam: `docs/exam.md`. It is built once and then used without changes, so
-everything ships finished: content, tests, docs.
+Redel is a free web app for anybody who learns Estonian, from zero to the level of the state B1
+exam, through sentence ladders with every word shown in its parts. What it does, what it leaves out
+and the exam: `docs/how-it-works.md`. It is built once and then used without changes, so everything
+ships finished: content, tests, docs.
 
 ## Where things are
 - `app/`: the web app (Vite, Preact, TypeScript strict).
-- `content/`: the curriculum, units, ladders and patterns, as data. `content/audio/`:
-  the generated audio.
+- `content/`: the curriculum, units, ladders and patterns, as data (`content/README.md`).
+  `content/audio/`: the generated audio.
 - `tools/`: the content check (Python, EstNLTK) and the audio generator.
 - `exam-materials/harno/`: the official sample tasks and recordings. Local only, never
   committed (gitignored).
-- `docs/`: how things are now. `docs/reference/`: the learner's early lessons and study plan, read
+- `docs/`: how things are now; the code's rules are in `docs/development.md`. `docs/reference/`: the learner's early lessons and study plan, read
   only. Local only, never committed (gitignored).
 - `mise.toml` and `./redel`: every command.
 
@@ -39,8 +39,8 @@ everything ships finished: content, tests, docs.
 ## Issues
 - v1.0 is finished. New work (a fix from daily use, or the parked exam lab) is a GitHub issue in
   this repository, opened only on the organiser's word. There is no project board. Issue numbers
-  in commits up to v1.0 refer to the issues of the earlier private repository, archived on the
-  organiser's machine.
+  in commits up to the tag `v1.0` are not this repository's: they refer to the issues of the
+  earlier private one, archived on the organiser's machine.
 - Each issue's body starts with **Current state**: what is done, what is next, open questions. At
   the end of every step, rewrite it and add a comment saying what was done and why. A new session
   reads the body; the comments only when it needs history.

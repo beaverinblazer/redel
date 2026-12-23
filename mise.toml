@@ -40,7 +40,7 @@ run = "node app/plugins/check-site.ts"
 
 # The Cloudflare Pages project: the site is https://<project>.pages.dev
 [tasks.deploy]
-description = "Builds the app and publishes app/dist to Cloudflare Pages (docs/hosting.md)"
+description = "Builds the app and publishes app/dist to Cloudflare Pages (docs/releasing.md)"
 env = { PAGES_PROJECT = "redelapp", WRANGLER_SEND_METRICS = "false" }
 run = [
   { task = "install" },
@@ -86,7 +86,7 @@ description = "Vitest over the app, pytest over tools/, and the wrapper's test"
 run = ["pnpm --filter @redel/app test", { task = "test:tools" }, { task = "test:wrapper" }]
 
 [tasks."test:tools"]
-description = "pytest over tools/: the content check's rules, each with a failing fixture"
+description = "pytest over tools/: the content check's rules, the audio, and the links in the docs"
 run = "uv run --project tools --locked pytest tools -q"
 
 [tasks."test:wrapper"]

@@ -133,7 +133,7 @@ def describe(features: Iterable[str]) -> str:
     return "+".join(names) if names else "plain (no ending)"
 
 
-# The label order docs/content.md lists, also used to print labels in a fixed order.
+# The order in which labels are printed.
 ORDER = [
     "sg",
     "pl",
@@ -190,7 +190,7 @@ PATTERN_SIGNS: list[tuple[Features, tuple[str, ...]]] = [
     (_f("kom"), ("ga",)),
 ]
 
-# The names a part's meaning gives its case and number (docs/content.md, "How a meaning reads").
+# The names a part's meaning gives its case and number.
 CASE_NAMES = {
     "nom": "nominative",
     "gen": "genitive",

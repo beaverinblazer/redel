@@ -1,65 +1,74 @@
 # Redel
 
-A personal web app for learning Estonian from zero to the state B1 exam, through sentence ladders
-with every word shown in its parts, spaced repetition and audio.
+**Learn Estonian from zero to B1, one sentence at a time: <https://redel.beaverinblazer.site>**
 
-## Daily use
+_Redel_ is Estonian for ladder. You learn through whole sentences, never through lists of words, and each
+sentence brings one new thing. Tap any word to see what it is made of: `koolis` is `kooli` (school) + `-s`
+(in). It is for anybody who learns Estonian, and it leads up to the level of the state exam B1, the one that
+citizenship asks for.
 
-1. **Install once.** On the iPhone, open <https://redelapp.pages.dev> in Safari, tap Share, then
-   **Add to Home Screen**, and use Redel from there. It downloads the whole course and works
-   offline. At a desk, just open the address.
-2. **Study each day.** Open **Learn** and press **Start**: reviews first, then the day's new
-   sentences (10 to start). Grade each card honestly; **Undo** takes back a wrong tap. Left in the
-   middle? **Continue** picks up where you were. When it says _Come back tomorrow_, you're done
-   (**Learn 5 more** if you want).
-3. **Back up every couple of weeks.** Settings → Backup → **Export** saves a file; keep it in
-   iCloud Drive. Redel reminds you after 14 days. Progress lives only in the browser, so this file
-   is the only copy.
-4. **Moving between devices.** Export on one, **Import** on the other (it merges; nothing is lost).
-   The Home Screen app and Safari keep separate progress, so do the same between them.
-5. **Updates.** After a change: `./redel deploy`. The app picks it up the next time it is opened.
+It is free and needs no account. Your progress stays in your browser, and after the first visit it works
+offline.
 
-How learning works (ladders, parts, grades, how sentences come back) is in the app's **Help**.
+<p>
+  <img src="docs/screenshots/learn.webp" width="250" alt="ALT">
+  <img src="docs/screenshots/card.webp" width="250" alt="ALT">
+  <img src="docs/screenshots/progress.webp" width="250" alt="ALT">
+</p>
 
-- What it is and isn't: `docs/product.md`
-- The exam: `docs/exam.md`
-- The content format and its check: `docs/content.md`
-- Scheduling and stored progress: `docs/progress.md`
-- The sentence card (Read, Listen, Recall): `docs/card.md`
-- Learn, sessions and Settings: `docs/today.md`
-- The first-run intro, Help and the words on the grades: `docs/help.md`
-- How it looks: `docs/look/`
-- Audio generation and pruning: `docs/audio.md`
-- Install and offline use: `docs/offline.md`
-- Hosting and deploying: `docs/hosting.md`
-- How work is done: `CLAUDE.md`
+## What a day looks like
 
-## Setup
+Press **Start**, and Redel leads you through the day:
 
-On a fresh Mac, with [Homebrew](https://brew.sh):
+- **Reviews.** Sentences you have met come back after longer and longer times. First you read them, then you
+  only hear them, and in the end you say or type them yourself.
+- **New sentences,** ten a day unless you choose another number. A new ending or rule is explained once,
+  where you first meet it.
+- **A story** at the end of each unit, made of sentences you know by then.
 
-```sh
+In the first month that is about 40 cards a day, later about 100. There are 3,700 sentences in 12 units,
+from “Tere!” to a phone call with an office. With ten new ones a day and no day missed, you have met them all
+after about a year.
+
+Redel doesn't practise the exam's own tasks, and nobody talks with you or corrects your texts.
+[How it works](docs/how-it-works.md) says more about the method and its limits.
+
+The app's **Help** says how to install it on a phone, keep a backup and move to another device.
+
+## Something is wrong, or missing?
+
+The sentences were written with AI and the voices are synthetic, so some will sound odd to an Estonian. Please
+say so: “Report a problem” is on every sentence, and “Give feedback” is in Help. Both need no account, and
+make a public issue here. You can also [open an issue](https://github.com/beaverinblazer/redel/issues)
+yourself.
+
+## Run it yourself
+
+You need git and [mise](https://mise.jdx.dev), which fetches everything else in the right version. On a Mac
+with [Homebrew](https://brew.sh):
+
+```bash
 brew install mise
-git clone git@github.com:ismaytur/redel.git && cd redel
-./redel setup   # installs the pinned Node, pnpm, uv, gitleaks, then the packages
-./redel dev     # the app at http://localhost:5173
+git clone https://github.com/beaverinblazer/redel.git
+cd redel
+./redel setup
+./redel dev
 ```
 
-Every command goes through `./redel <task>`; `./redel` alone lists them. The main ones:
-`dev`, `build`, `preview`, `deploy`, `lint`, `types`, `test`, `content:check`, `content:forms`, `audio`, `audio:prune`, `check` (all checks, run
-before every push), `exec <command>` (a one-off with the pinned tools on PATH).
+Then open <http://localhost:5173>. If the setup can't verify a download, run `brew upgrade mise` and try
+again; don't turn that check off.
 
-Tools and caches live in the clone's git folder (`.git/redel/`), shared by its worktrees; deleting
-it costs only a new download. Python 3.12 (`.python-version`, installed by uv) runs the content
-check in `tools/` (EstNLTK, locked in `tools/uv.lock`, installed into `tools/.venv/`).
+`./redel` alone lists every command. `./redel check` runs all checks and tests.
 
-### If setup fails on pnpm or uv (attestation)
+## Read more
 
-mise checks the GitHub attestation of each download. On one Mac (mise 2026.11.15) the check for
-pnpm and uv failed with `TUF repository load failed ... bad protocol version` while fetching
-`tuf-repo-cdn.sigstore.dev`, though `curl` to the same host and the downloads themselves worked:
-the fault was mise's own TLS handshake there, not this repository. Try `brew upgrade mise`, then
-another network (a VPN or proxy that rewrites TLS is the usual cause), then `./redel setup` again.
-Do not turn the verification off.
+| Page                                 | For whom                                                                    |
+| ------------------------------------ | --------------------------------------------------------------------------- |
+| [How it works](docs/how-it-works.md) | You want to know the method, its reasons, and how the content is kept right |
+| [The content](content/README.md)     | You want to correct a sentence or write one                                 |
+| [The code](docs/development.md)      | You want to change the app                                                  |
+| [Releasing](docs/releasing.md)       | You put a new version online                                                |
+| [Feedback](docs/feedback.md)         | You look after the messages that learners send                              |
 
-CI (`.github/workflows/ci.yml`) runs on push to `main` and on demand from the Actions tab.
+The app is a static site made with Preact and TypeScript. It has no server and no database.
+[`CLAUDE.md`](CLAUDE.md) has the working rules for AI coding sessions in this repository.
