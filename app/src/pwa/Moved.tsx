@@ -1,0 +1,29 @@
+import { useState } from "preact/hooks";
+import { HOME, OLD_HOST } from "../home";
+import type { KeyValueStorage } from "../progress/store";
+
+export const MOVED_DISMISSED_KEY = "redel.moved-dismissed";
+
+/** At the old address only: where the app's home is, and how progress gets there. */
+export function Moved({ host, storage }: { host: string; storage: KeyValueStorage }) {
+  const [dismissed, setDismissed] = useState(() => storage.getItem(MOVED_DISMISSED_KEY) !== null);
+  if (host !== OLD_HOST || dismissed) return null;
+  return (
+    <aside class="offer" aria-label="New address">
+      <p>
+        Redel&apos;s home is now <a href={HOME}>{HOME}</a>. Export and Import, in{" "}
+        <a href="#/settings">Settings</a>, bring your progress along.
+      </p>
+      <button
+        type="button"
+        class="button button--quiet"
+        onClick={() => {
+          storage.setItem(MOVED_DISMISSED_KEY, "1");
+          setDismissed(true);
+        }}
+      >
+        Hide
+      </button>
+    </aside>
+  );
+}
