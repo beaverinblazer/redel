@@ -8,6 +8,9 @@ import { exportBackup } from "./exportBackup";
 import { holdsOf, previewBackup, type Holds, type Problem } from "./preview";
 import type { SaveFile } from "./saveFile";
 
+/** Where Progress's "Keep a copy" scrolls to. */
+export const BACKUP_ID = "backup";
+
 const PROBLEMS: Record<Problem, string> = {
   foreign: "That file is not a Redel backup.",
   newer: "That backup is from a newer version of Redel. Update the app, then import it again.",
@@ -91,13 +94,13 @@ export function BackupSection(props: {
   };
 
   return (
-    <section class="backup" aria-labelledby="backup-title">
+    <section class="setting surface" id={BACKUP_ID} aria-labelledby="backup-title">
       <h2 id="backup-title">Backup</h2>
       <p>
         Your progress is kept on this device only. Export saves it as a file; Import merges a file
         into what is here, so nothing is lost.
       </p>
-      <div class="confirm-buttons">
+      <div class="buttons">
         <button
           type="button"
           class="button"
@@ -146,7 +149,7 @@ export function BackupSection(props: {
             <strong>Merge {step.name}?</strong>
           </p>
           <HoldsText holds={step.holds} madeOn={step.madeOn} />
-          <div class="confirm-buttons">
+          <div class="buttons">
             <button
               ref={mergeButton}
               type="button"

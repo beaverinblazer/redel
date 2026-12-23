@@ -1,46 +1,34 @@
-/* Settings: one field per setting, every control 44px tall. */
-.settings {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.settings-back {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--touch);
-  color: var(--accent);
-}
-
-.settings h1 {
-  margin: 0;
-}
-
+/* Settings: a white card for each, every control 44px tall. */
 .field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  min-width: 0;
   margin: 0;
-  padding: 0;
-  border: 0;
 }
 
-.field > label,
+.field > label:not(.choice),
 .field > legend {
-  font-weight: 600;
   padding: 0;
+  font-size: var(--text-part);
+  font-weight: var(--strong);
 }
 
-.field input[type="number"],
-.field input[type="date"] {
-  min-height: var(--touch);
-  padding: 0 var(--space-3);
-  font: inherit;
-  color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+/* In the card's flow, not on its edge. */
+.field > legend {
+  float: left;
+}
+
+.field input[type="number"] {
+  width: 100%;
   max-width: 14rem;
+  min-height: var(--touch);
+  padding: 0 14px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
 }
 
 .field input[aria-invalid="true"] {
@@ -48,12 +36,11 @@
 }
 
 .field-help {
-  margin: 0;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 
-.field-help--bad {
+.settings .field-help--bad {
   color: var(--bad);
 }
 
@@ -67,68 +54,32 @@
 .choice input {
   width: 1.25rem;
   height: 1.25rem;
+  accent-color: var(--accent);
 }
 
-.danger {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  align-items: flex-start;
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--line);
+/* Backup and Reset. */
+.setting {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  justify-items: start;
+  scroll-margin-top: var(--space-3);
 }
 
-.danger h2 {
-  margin: 0;
-  font-size: 1.1rem;
-}
-
-.danger p {
-  margin: 0;
+.confirm,
+.preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  width: 100%;
+  padding: 14px;
+  border-radius: var(--radius);
+  background: var(--soft);
+  overflow-wrap: anywhere;
 }
 
 .confirm {
-  padding: var(--space-3);
-  border: 1px solid var(--bad);
-  border-radius: var(--radius);
   background: var(--bad-bg);
-  width: 100%;
-}
-
-.confirm-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.backup {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  align-items: flex-start;
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--line);
-}
-
-.backup h2 {
-  margin: 0;
-  font-size: 1.1rem;
-}
-
-.backup p {
-  margin: 0;
-}
-
-.preview {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  width: 100%;
-  padding: var(--space-3);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  overflow-wrap: anywhere;
 }
 
 .backup-bad {

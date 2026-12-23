@@ -1,8 +1,9 @@
-import { useState } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
 import type { Back } from "../back";
 import { BackLink } from "../BackLink";
-import { BackupSection } from "../backup/BackupSection";
+import { BACKUP_ID, BackupSection } from "../backup/BackupSection";
 import type { SaveFile } from "../backup/saveFile";
+import { Row, Rows } from "../look/Rows";
 import { changeSetting } from "../progress/record";
 import type { Progress } from "../progress/schema";
 import type { KeyValueStorage } from "../progress/store";
@@ -20,6 +21,8 @@ export interface SettingsScreenProps {
   save: SaveFile;
   /** Where Back goes: where the learner came from. */
   back?: Back | undefined;
+  /** Opened for its Backup part. */
+  atBackup?: boolean | undefined;
 }
 
 /** The settings, each saved as soon as it is valid; reset asks for confirmation in the page. */
@@ -33,15 +36,17 @@ export function SettingsScreen(props: SettingsScreenProps) {
   // Starts the Backup section afresh after a reset, so it never shows totals that are gone.
   const [resets, setResets] = useState(0);
 
+  const { atBackup } = props;
+  useEffect(() => {
+    if (atBackup) document.getElementById(BACKUP_ID)?.scrollIntoView();
+  }, [atBackup]);
+
   return (
-    <div class="settings">
+    <div class="settings parts-of-screen">
       <BackLink back={props.back ?? { href: "#/today", label: "Learn" }} />
       <h1>Settings</h1>
-      <a class="settings-back" href="#/help">
-        Help: how Redel works
-      </a>
 
-      <div class="field">
+      <div class="field surface">
         <label for="new-per-day">New sentences per day</label>
         <input
           id="new-per-day"
@@ -68,7 +73,7 @@ export function SettingsScreen(props: SettingsScreenProps) {
         </p>
       </div>
 
-      <fieldset class="field">
+      <fieldset class="field surface">
         <legend>Audio speed</legend>
         {([1, 0.75] as const).map((speed) => (
           <label key={speed} class="choice">
@@ -100,7 +105,7 @@ export function SettingsScreen(props: SettingsScreenProps) {
         }}
       />
 
-      <section class="danger" aria-labelledby="reset-title">
+      <section class="setting surface" aria-labelledby="reset-title">
         <h2 id="reset-title">Reset progress</h2>
         <p>
           Erases every sentence's schedule, your history and streak, and flags on this device.
@@ -111,7 +116,7 @@ export function SettingsScreen(props: SettingsScreenProps) {
             <p id="reset-ask">
               <strong>Erase all progress?</strong>
             </p>
-            <div class="confirm-buttons">
+            <div class="buttons">
               <button
                 type="button"
                 class="button button--danger"
@@ -150,6 +155,9 @@ export function SettingsScreen(props: SettingsScreenProps) {
         )}
         {wasReset && <p role="status">Progress erased.</p>}
       </section>
+      <Rows>
+        <Row icon="help" title="Help: how Redel works" href="#/help" />
+      </Rows>
     </div>
   );
 }

@@ -13,6 +13,9 @@ export type TabId = (typeof SCREENS)[number]["id"];
 /** Settings is reached from Learn, not from the tabs. */
 export const SETTINGS_SCREEN = { id: "settings", label: "Settings" } as const;
 
+/** Settings, opened at its Backup part. */
+export const BACKUP_HASH = "#/settings/backup";
+
 /** Grammar at a glance is reached from Patterns and Help; Patterns stays lit in the tabs. */
 export const GRAMMAR_SCREEN = { id: "grammar", label: "Grammar at a glance" } as const;
 
