@@ -38,11 +38,6 @@
   font-weight: 400;
 }
 
-.screen h2 {
-  margin: var(--space-4) 0 var(--space-2);
-  font-size: 1.15rem;
-}
-
 .plist,
 .slist {
   list-style: none;

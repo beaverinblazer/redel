@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
-import { backFor, CARD_HASH, nextTrail } from "./back";
+import { backFor, CARD_HASH, nextTrail, type Back } from "./back";
 import { content as bundledContent } from "./content/bundled";
 import type { Curriculum } from "./content/load";
 import { wholeContent, type ContentSource } from "./content/source";
@@ -14,6 +14,7 @@ import { SoundsPage } from "./help/SoundsPage";
 import { hasSeenIntro, markIntroSeen, needsHomeScreen } from "./help/first-run";
 import { InstallHint } from "./pwa/InstallHint";
 import { OfflineStatus } from "./pwa/OfflineStatus";
+import { Icon } from "./look/Icon";
 import { useDownload } from "./pwa/useDownload";
 import { useUpdate } from "./pwa/useUpdate";
 import type { DownloadWatch, InstallOffer, UpdateWatch } from "./pwa/offers";
@@ -28,6 +29,7 @@ import {
   screenFromHash,
   storyIdFromHash,
   type ScreenId,
+  type TabId,
 } from "./screens";
 import { StoryScreen } from "./story/StoryScreen";
 import { SettingsScreen } from "./settings/SettingsScreen";
@@ -49,6 +51,31 @@ export interface AppProps {
 }
 
 const systemClock: Clock = () => new Date();
+
+/** The tab a screen belongs to: a story to the one it was opened from. */
+function litTab(screen: ScreenId, back: Back): TabId {
+  if (screen === "settings") return "today";
+  if (screen === "grammar") return "patterns";
+  if (screen !== "story") return screen;
+  return screenFromHash(back.href) === "progress" ? "progress" : "today";
+}
+
+/** The four tabs: at the bottom of a phone, a menu at the side of a laptop. */
+function Tabs({ lit }: { lit: TabId }) {
+  return (
+    <nav class="tabs" aria-label="Main">
+      <strong class="tabs-brand">Redel</strong>
+      {SCREENS.map(({ id, label }) => (
+        <a key={id} href={`#/${id}`} aria-current={id === lit ? "page" : undefined} class="tab">
+          <span class="tab-icon">
+            <Icon name={id} />
+          </span>
+          {label}
+        </a>
+      ))}
+    </nav>
+  );
+}
 
 export function App({
   storage = localStorage,
@@ -112,6 +139,7 @@ export function App({
 
   return (
     <div class="shell">
+      {!inSession && <Tabs lit={litTab(screen, back)} />}
       <main class="screen">
         {handle.notice && (
           <p class="notice" role="alert">
@@ -176,7 +204,6 @@ export function App({
         {screen === "help" && helpTopicFromHash(hash) !== "sounds" && (
           <HelpScreen
             topic={helpTopicFromHash(hash)}
-            back={back}
             onIntro={() => {
               setIntro(true);
               scrollTo(0, 0);
@@ -219,25 +246,6 @@ export function App({
           />
         )}
       </main>
-      <nav class="tabs" aria-label="Main">
-        {SCREENS.map((s) => (
-          <a
-            key={s.id}
-            href={`#/${s.id}`}
-            aria-current={
-              s.id === screen ||
-              (s.id === "today" && (screen === "settings" || screen === "help")) ||
-              (s.id === "patterns" && screen === "grammar") ||
-              (s.id === screenFromHash(back.href) && screen === "story")
-                ? "page"
-                : undefined
-            }
-            class="tab"
-          >
-            {s.label}
-          </a>
-        ))}
-      </nav>
     </div>
   );
 }

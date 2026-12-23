@@ -1,190 +1,224 @@
+@import "./look/look.css";
+
 * {
   box-sizing: border-box;
+}
+
+/* What takes the focus is not hidden under the tabs. */
+html:has(.tabs) {
+  scroll-padding-bottom: 6rem;
 }
 
 body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font: var(--text-base) / 1.5 var(--font);
+  font: var(--text-base) / 1.45 var(--font);
 }
 
+a {
+  color: var(--accent);
+}
+
+/* A phone's notch and rounded corners keep their room. */
 .shell {
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
 }
 
 .screen {
+  display: flex;
   flex: 1;
-  padding: var(--space-4) var(--space-3);
-  padding-top: calc(var(--space-4) + env(safe-area-inset-top));
-  padding-bottom: calc(var(--touch) + var(--space-4) * 2);
-  max-width: 40rem;
+  flex-direction: column;
   width: 100%;
+  min-width: 0;
+  max-width: calc(var(--measure) + 2 * var(--side));
   margin: 0 auto;
+  padding: var(--space-2) var(--side) calc(var(--space-4) + env(safe-area-inset-bottom));
+}
+
+.tabs + .screen {
+  padding-top: 14px;
+  padding-bottom: var(--space-4);
 }
 
 .screen h1 {
-  margin: 0 0 var(--space-3);
+  margin: 0;
   font-size: var(--text-title);
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.screen h2 {
+  margin: 0;
+  font-size: var(--text-part);
+  line-height: 1.3;
+}
+
+/* A screen's parts under each other, and what belongs to one part closer together. */
+.parts-of-screen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+}
+
+.part-of-screen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.parts-of-screen p {
+  margin: 0;
 }
 
 .empty {
   color: var(--muted);
 }
 
+.notice {
+  margin: 0 0 var(--space-3);
+  padding: 12px var(--space-3);
+  border-radius: var(--radius);
+  background: var(--bad-bg);
+  color: var(--bad);
+}
+
+/* The tabs: at the bottom of a phone, though they come first for a keyboard. */
 .tabs {
-  position: fixed;
-  inset: auto 0 0;
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
   display: flex;
-  /* On a wide window the tabs stay over the screen's column. */
-  padding-inline: max(0px, (100% - 40rem) / 2);
-  background: var(--surface);
+  order: 1;
+  padding: 6px 8px max(8px, env(safe-area-inset-bottom));
   border-top: 1px solid var(--line);
-  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--surface);
+}
+
+/* The app's name, over the side menu. */
+.tabs-brand {
+  display: none;
 }
 
 .tab {
-  flex: 1;
   display: flex;
+  flex: 1 0 25%;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: var(--touch);
-  padding: var(--space-2);
+  gap: 3px;
+  min-height: 60px;
+  border-radius: 12px;
   color: var(--muted);
+  font-size: var(--text-tiny);
   text-decoration: none;
-  font-size: 0.9rem;
+}
+
+.tab:focus-visible {
+  outline-offset: -2px;
+}
+
+.tab-icon {
+  display: flex;
+  padding: 3px 16px;
+  border-radius: 14px;
 }
 
 .tab[aria-current="page"] {
   color: var(--accent);
-  font-weight: 600;
+  font-weight: var(--strong);
 }
 
-.tab:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
+.tab[aria-current="page"] .tab-icon {
+  background: var(--soft);
 }
 
-/* Back, at the top of every screen outside the tabs. */
-.back-link {
-  display: inline-flex;
-  align-items: center;
-  align-self: flex-start;
-  min-height: var(--touch);
-  min-width: var(--touch);
-  color: var(--accent);
+/* A phone on its side, or with very large letters, has no room to give away. */
+@media (max-height: 26rem), (max-width: 15rem) {
+  .tabs {
+    position: static;
+    order: 0;
+    flex-wrap: wrap;
+    border-top: 0;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 8px;
+  }
+
+  html:has(.tabs) {
+    scroll-padding-bottom: 0;
+  }
 }
 
-/* Buttons shared by the screens: 44px tall, a visible focus ring. */
-.button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--touch);
-  padding: 0 var(--space-3);
-  font: inherit;
-  color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  text-decoration: none;
-  cursor: pointer;
+/* Two and two, where four do not fit. */
+@media (max-width: 15rem) {
+  .tab {
+    flex-basis: 50%;
+  }
 }
 
-.button:focus-visible,
-.today-settings:focus-visible,
-.back-link:focus-visible,
-.settings-back:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
+/* A laptop: the tabs are a menu at the side, and the wide screens use the room. */
+@media (min-width: 48rem) {
+  .shell:has(.tabs) {
+    flex-direction: row;
+  }
 
-.button--primary {
-  color: var(--on-accent);
-  background: var(--accent);
-  border-color: var(--accent);
-  font-weight: 600;
-}
+  .tabs {
+    top: 0;
+    bottom: auto;
+    flex: none;
+    flex-flow: column nowrap;
+    gap: 6px;
+    order: 0;
+    width: var(--menu);
+    height: 100dvh;
+    padding: 28px 16px;
+    border: 0;
+    border-right: 1px solid var(--line);
+    overflow-y: auto;
+  }
 
-.button--big {
-  min-height: 56px;
-  font-size: 1.2rem;
-}
+  .tabs-brand {
+    display: block;
+    padding: 0 14px 12px;
+    color: var(--accent);
+    font-size: 1.3125rem;
+  }
 
-.button--quiet {
-  align-self: flex-start;
-  color: var(--muted);
-  background: transparent;
-  border-color: transparent;
-}
+  .tab {
+    flex: none;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 12px;
+    min-height: 48px;
+    padding: 0 14px;
+    color: var(--text);
+    font-size: var(--text-base);
+  }
 
-.button--danger {
-  color: #ffffff;
-  background: var(--bad);
-  border-color: var(--bad);
-  font-weight: 600;
-}
+  .tab[aria-current="page"] {
+    background: var(--soft);
+  }
 
-.button--danger-outline {
-  color: var(--bad);
-  border-color: var(--bad);
-}
+  .tab-icon {
+    padding: 0;
+  }
 
-.notice {
-  margin: 0 0 var(--space-3);
-  padding: var(--space-2) var(--space-3);
-  color: var(--bad);
-  background: var(--bad-bg);
-  border-radius: var(--radius);
-}
+  .tabs + .screen {
+    max-width: 67rem;
+    margin: 0;
+    padding: var(--space-5) clamp(20px, 4vw, 48px) 48px;
+  }
 
-/* The install offer and the backup reminder. */
-.offer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  margin: var(--space-3) 0;
-  padding: var(--space-3);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-}
+  .tabs + .screen > :not(.wide) {
+    width: 100%;
+    max-width: var(--measure);
+  }
 
-.offer p {
-  flex: 1 1 100%;
-  margin: 0;
-}
-
-/* One quiet line: the backup reminder. */
-.reminder {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
-.reminder p {
-  flex: 1;
-  margin: 0;
-}
-
-.reminder .button {
-  padding: 0 var(--space-2);
-}
-
-/* How far the offline download is. */
-.offline {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.85rem;
-}
-
-.offline progress {
-  display: block;
-  width: 100%;
-  height: 4px;
+  .tabs + .screen h1 {
+    font-size: 2rem;
+  }
 }

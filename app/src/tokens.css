@@ -3,25 +3,51 @@
   --bg: #fbfaf7;
   --surface: #ffffff;
   --text: #1c1b19;
-  --muted: #6a675f;
+  --muted: #5f5c54;
+  /* Only parts one thing from the next; the edge of what is used, like a field, is --edge. */
   --line: #e4e1d8;
+  --edge: #85827a;
   --accent: #1f5fbf;
   --on-accent: #ffffff;
-  --ok: #1b7a3d;
+  /* The pale blue under a lit tab, an icon and a word's parts. */
+  --soft: #e8effa;
+  /* The blue card. */
+  --hero: #1f5fbf;
+  --hero-text: #ffffff;
+  --hero-muted: #dbe7fa;
+  --hero-button: #ffffff;
+  --hero-button-text: #1a4f9f;
+  --sun: #ffe9a8;
+  /* A new word, a day learned, the sentence playing. */
+  --highlight: #ffe9a8;
+  --highlight-text: #5a4300;
+  --ok: #1d7a3e;
   --ok-bg: #dff2e5;
   --bad: #b3261e;
   --bad-bg: #fbe3e1;
-  --new-bg: #fff1b8;
-  --text-big: 1.75rem;
+  --on-bad: #ffffff;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 16px;
   --space-4: 24px;
-  --radius: 12px;
+  --space-5: 32px;
+  /* Between a phone's edge and what is on the screen. */
+  --side: 20px;
+  --radius: 14px;
+  --radius-card: 16px;
+  --radius-hero: 20px;
   --touch: 44px;
   --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --strong: 650;
+  --text-tiny: 0.8125rem;
+  --text-small: 0.875rem;
   --text-base: 1rem;
-  --text-title: 1.5rem;
+  --text-part: 1.125rem;
+  --text-big: 1.5rem;
+  --text-title: 1.75rem;
+  /* The widest a text runs, and the side menu of a laptop. */
+  --measure: 40rem;
+  --menu: 13.125rem;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -29,14 +55,24 @@
     --bg: #141412;
     --surface: #1e1e1b;
     --text: #f1efe8;
-    --muted: #a09d93;
+    --muted: #a9a69c;
     --line: #34332e;
+    --edge: #8a877d;
     --accent: #7fb0ff;
     --on-accent: #0c1a33;
-    --ok: #6fd391;
+    --soft: #1d2a40;
+    --hero: #1b3f78;
+    --hero-text: #ffffff;
+    --hero-muted: #cfe0fb;
+    --hero-button: #7fb0ff;
+    --hero-button-text: #0c1a33;
+    --sun: #ffe9a8;
+    --highlight: #57471a;
+    --highlight-text: #ffe9a8;
+    --ok: #6fd08c;
     --ok-bg: #173a24;
-    --bad: #ff9a92;
+    --bad: #ff9a90;
     --bad-bg: #44201d;
-    --new-bg: #4a3d0f;
+    --on-bad: #2b0f0d;
   }
 }

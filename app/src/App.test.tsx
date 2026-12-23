@@ -13,12 +13,28 @@ afterEach(() => {
 });
 
 describe("app shell", () => {
-  it("bottom navigation offers only Learn, Patterns and Progress, in that order (no Exam tab)", () => {
+  it("the four tabs are Learn, Patterns, Progress and Help, in that order (no Exam tab)", () => {
     render(<App />);
     const links = within(screen.getByRole("navigation"))
       .getAllByRole("link")
       .map((a) => a.textContent);
-    expect(links).toEqual(["Learn", "Patterns", "Progress"]);
+    expect(links).toEqual(["Learn", "Patterns", "Progress", "Help"]);
+  });
+
+  it("each tab has an icon of its own beside its word, hidden from a screen reader", () => {
+    render(<App />);
+    const icons = within(screen.getByRole("navigation"))
+      .getAllByRole("link")
+      .map((a) => a.querySelector("svg"));
+    expect(icons.every((icon) => icon?.getAttribute("aria-hidden") === "true")).toBe(true);
+    expect(new Set(icons.map((icon) => icon?.innerHTML)).size).toBe(SCREENS.length);
+  });
+
+  it("the tabs come before the screen, for a keyboard and the side menu of a laptop", () => {
+    render(<App />);
+    const tabs = screen.getByRole("navigation");
+    const main = screen.getByRole("main");
+    expect(tabs.compareDocumentPosition(main) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("every navigation link opens a screen that shows its own heading; Learn's says Today", () => {
@@ -60,7 +76,7 @@ describe("app shell", () => {
 });
 
 describe("settings", () => {
-  it("is reached from Today, not from the bottom navigation, and opens from its hash", () => {
+  it("is reached from Learn, not from the tabs, and opens from its hash", () => {
     expect(screenFromHash("#/settings")).toBe("settings");
     expect(SCREENS.map((s) => s.id)).not.toContain("settings");
   });

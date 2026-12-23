@@ -65,7 +65,7 @@
 .story-sentence[aria-current="true"] {
   border-left: 3px solid var(--accent);
   border-radius: 4px;
-  background: var(--new-bg);
+  background: var(--highlight);
 }
 
 .story-en {

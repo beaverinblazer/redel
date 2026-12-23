@@ -30,7 +30,7 @@ export function SpeakControls(props: { speak: Speak; hasVoice: boolean; hidden?:
       <div class="card-row">
         <button
           type="button"
-          class={`btn speak-hold${held ? " speak-hold--on" : ""}`}
+          class={`button speak-hold${held ? " speak-hold--on" : ""}`}
           aria-pressed={held}
           onPointerDown={(event) => {
             if (event.button === 0) speak.press();
@@ -42,7 +42,7 @@ export function SpeakControls(props: { speak: Speak; hasVoice: boolean; hidden?:
           Hold to speak <kbd>s</kbd>
         </button>
         {phase.name === "ready" && !hidden && (
-          <button type="button" class="btn" onClick={speak.replay}>
+          <button type="button" class="button" onClick={speak.replay}>
             Hear again
           </button>
         )}

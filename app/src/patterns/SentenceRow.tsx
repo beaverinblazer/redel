@@ -60,7 +60,7 @@ export function SentenceRow({ sentence, patterns, forms, player }: SentenceRowPr
         {url !== undefined && (
           <button
             type="button"
-            class="btn"
+            class="button"
             aria-label={`Play: ${sentence.et}`}
             onClick={() => {
               setFailed(false);

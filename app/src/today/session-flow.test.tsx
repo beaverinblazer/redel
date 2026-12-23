@@ -225,7 +225,7 @@ describe("a session and the rest of the app", () => {
   it("once finished, a page opened from the summary goes back to Learn, not to a card", async () => {
     await start();
     fireEvent.click(button("End session"));
-    await go("#/help");
+    await go("#/settings");
     expect(screen.getByRole("link", { name: "Back to Learn" }).getAttribute("href")).toBe(
       "#/today",
     );
