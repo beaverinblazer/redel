@@ -1,11 +1,12 @@
 # Redel
 
-A personal web app for learning Estonian from zero to the state B1 exam, through sentence ladders
-with every word shown in its parts, spaced repetition and audio.
+A free web app for anybody who learns Estonian, from zero to the level of the state B1 exam:
+sentence ladders with every word shown in its parts, spaced repetition and audio. No account; it
+works offline. Open it at <https://redel.beaverinblazer.site>.
 
 ## Daily use
 
-1. **Install once.** On the iPhone, open <https://redelapp.pages.dev> in Safari, tap Share, then
+1. **Install once.** On the iPhone, open <https://redel.beaverinblazer.site> in Safari, tap Share, then
    **Add to Home Screen**, and use Redel from there. It downloads the whole course and works
    offline. At a desk, just open the address.
 2. **Study each day.** Open **Learn** and press **Start**: reviews first, then the day's new
@@ -30,7 +31,7 @@ How learning works (ladders, parts, grades, how sentences come back) is in the a
 - The first-run intro, Help and the grade line: `docs/help.md`
 - Audio generation and pruning: `docs/audio.md`
 - Install and offline use: `docs/offline.md`
-- Hosting and deploying: `docs/hosting.md`
+- Hosting, deploying and being found in a search: `docs/hosting.md`
 - How work is done: `CLAUDE.md`
 
 ## Setup
@@ -39,7 +40,7 @@ On a fresh Mac, with [Homebrew](https://brew.sh):
 
 ```sh
 brew install mise
-git clone git@github.com:ismaytur/redel.git && cd redel
+git clone git@github.com:beaverinblazer/redel.git && cd redel
 ./redel setup   # installs the pinned Node, pnpm, uv, gitleaks, then the packages
 ./redel dev     # the app at http://localhost:5173
 ```

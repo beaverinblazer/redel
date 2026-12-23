@@ -1,8 +1,8 @@
 # Redel: what it is and what it is not
 
-Redel ("ladder") is a personal web app that takes one learner from zero Estonian to passing the
-state B1 exam (`docs/exam.md`). It is built once, then used daily without changes. Every word of
-content to B1 ships inside it.
+Redel ("ladder") is a free web app for anybody who learns Estonian. It takes a learner from zero to
+the level of the state B1 exam (`docs/exam.md`), at <https://redel.beaverinblazer.site>. Every word
+of content to B1 ships inside it.
 
 ## The method
 
@@ -54,8 +54,8 @@ content to B1 ships inside it.
 - Works on a phone and at a desk, installable to the home screen. One visit downloads the whole
   course, content and audio (about 50 MB), so all of it works offline. New versions apply by
   themselves on opening, never during a session (`docs/offline.md`).
-- A static site on Cloudflare Pages: no backend, no login. Anyone with the link can use it; each
-  browser keeps its own progress and settings. Export saves progress to a dated file (for example
+- A static site on Cloudflare Pages: no backend, no login, no counting of visitors. Anybody can use
+  it and search engines may list it (`docs/hosting.md`); each browser keeps its own progress and settings. Export saves progress to a dated file (for example
   in iCloud Drive) and Import merges such a file from another device, both in Settings; Today
   reminds after 14 days without an export (`docs/progress.md`).
 - Every command runs through mise: `./redel <task>`.
