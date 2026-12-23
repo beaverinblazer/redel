@@ -11,9 +11,9 @@ It is free and needs no account. Your progress stays in your browser, and after 
 offline.
 
 <p>
-  <img src="docs/screenshots/learn.webp" width="250" alt="ALT">
-  <img src="docs/screenshots/card.webp" width="250" alt="ALT">
-  <img src="docs/screenshots/progress.webp" width="250" alt="ALT">
+  <img src="docs/screenshots/learn.webp" width="250" alt="The Learn screen: unit 2, ladder 6 of 9, with 52 cards today, about 16 minutes, and one button, Start. Under it the day: 42 reviews and 10 new sentences.">
+  <img src="docs/screenshots/card.webp" width="250" alt="A card: “Mari elab esimesel korrusel, mina teisel.” with its English. The word “esimesel” is open and shows its parts: esimese, first, and -l, at or on. Below are the answers Again, Good and Easy.">
+  <img src="docs/screenshots/progress.webp" width="250" alt="The Progress screen: 110 of 182 sentences learned in unit 2, 361 words met, 4 days in a row, and a bar for each unit.">
 </p>
 
 ## What a day looks like
