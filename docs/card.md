@@ -97,8 +97,12 @@ is given a sentence and a mode, and reports an answer.
   didn't follow it · Good: understood it with the help · Easy: knew it already"; Listen: "Good:
   understood it before seeing the text"; Recall: "Good: said or wrote it right"), so a misread
   Good does not move sentences on too fast (`docs/help.md`).
-- **Flag**: "Flag this sentence" opens a note field; "Send flag" calls `onFlag`. It is always
-  available, in every mode and before the answer.
+- **Flag**: "Flag this sentence" opens a note field; "Save flag" calls `onFlag`. It is always
+  available, in every mode and before the answer. A flag stays on the device.
+- **Report a problem**, folded under the flag, opens the feedback form about this sentence
+  (`docs/feedback.md`), and does not show its text before the answer does. A line over the two says
+  which stays on the device and which is sent. Each card has a form of its own: unsent words go with
+  the card.
 
 ## Speak: record and compare
 
@@ -166,7 +170,7 @@ letters right.
 | r | Replay (in Recall, after the answer shows) |
 | s (hold) | Record; let go to hear yourself, then the voice (in Recall before the answer, heard when it shows) |
 
-Keys belong to a text field while the learner types in it (the Recall answer, the flag note); a
-checkbox is not a text field, so 1/2/3 and r work with it focused. Space belongs to a focused
+Keys belong to a text field while the learner types in it (the Recall answer, the flag note), and
+to everything in an open report; a checkbox is not a text field, so 1/2/3 and r work with it focused. Space belongs to a focused
 grade button, the sound checkbox or the flag form. Keys with ctrl, cmd or alt are left to
 the browser. On a touch screen the key hints are hidden. Recall opens with the field focused.

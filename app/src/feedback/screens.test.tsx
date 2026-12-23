@@ -159,6 +159,7 @@ describe("“Report a problem”", () => {
   it("stands with the flag, which stays on the device, and each says which it is", async () => {
     const storage = open("#/today");
     start();
+    screen.getByText("A flag stays on this device. A report is sent to us.");
     fireEvent.click(screen.getByRole("button", { name: "Flag this sentence" }));
     expect(document.querySelector(".card-flag")?.contains(report() ?? null)).toBe(true);
     screen.getByText("A flag stays on this device and is sent nowhere.");

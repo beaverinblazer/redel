@@ -49,7 +49,8 @@ Cloudflare, whatever the git branch is.
 
 Only `app/dist`. `check:site` (also part of `./redel check`) refuses a build that holds anything
 from `docs/` or `exam-materials/`, by name or contents, lacks the headers, `robots.txt` or 404
-page, or breaks the free plan's limits (20,000 files, 25 MiB each).
+page, or a version made from a whole git history (`docs/feedback.md`), or breaks the free plan's
+limits (20,000 files, 25 MiB each).
 
 ## Headers
 
@@ -63,6 +64,9 @@ page, or breaks the free plan's limits (20,000 files, 25 MiB each).
 
 Everything else has Pages' default, checked with the server on each use. The 404 page makes a
 missing file a 404 instead of the app's page.
+
+There is no content security policy. One that is ever added must let the app connect to the feedback
+service (`connect-src https://bugdrop.neonwatty.workers.dev`).
 
 Pages answers a byte-range request with the whole file (200). The service worker cuts ranges from
 its stored copy.

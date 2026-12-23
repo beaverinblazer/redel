@@ -123,6 +123,9 @@ sentence without a file is skipped. Keys: space
 plays and pauses, r starts over (a focused button keeps its own keys). Leaving the page stops the
 sound. Back returns to where it came from, Learn or the unit on Progress.
 
+Under the text, "Report a problem" opens the feedback form about this story (`docs/feedback.md`); the
+page's keys rest inside it.
+
 Reading is not graded: the page writes nothing to progress and changes no schedule.
 
 ## Back

@@ -33,7 +33,8 @@ Screen). It is read once, as the intro opens. The quieter offer on Today stays a
 Redel works"). Like Settings, it is not in the bottom navigation, and Learn stays the current tab.
 Back at the top returns to where it was opened from, Learn or Settings (`docs/today.md`).
 
-It opens with its contents, then "Show the intro again", then the sections:
+It opens with its contents, then "Show the intro again" and "Give feedback" (`docs/feedback.md`),
+then the sections:
 
 - **The method**: ladders (with the ladder drawing), parts, patterns (with a link to Grammar at a
   glance), the schedule, and the three modes (with the modes drawing).
@@ -48,17 +49,28 @@ It opens with its contents, then "Show the intro again", then the sections:
   intro's. Shown on touch screens
   too, unlike the card's key hints.
 - **Backup and moving devices**: progress stays in the browser; Export, Import (merges), the
-  14-day reminder, and the iPhone Home Screen app's separate progress (`docs/progress.md`).
+  14-day reminder, the iPhone Home Screen app's separate progress (`docs/progress.md`), and that
+  each of the two addresses keeps its own.
 - **Offline**: the whole course is saved on the device; updates apply by themselves
   (`docs/offline.md`).
-- **Flagging a sentence**: what a flag does (kept with progress and backups for a later fix; the
-  schedule is not changed).
+- **Flagging a sentence**: what a flag does (kept with progress and backups for a later fix, sent
+  nowhere; the schedule is not changed), and that "Report a problem" is what reaches us.
 - **Exam practice**: not in the app yet; the Harno sample tasks and Claude sessions for now.
+- **What is sent** (`#/help/privacy`): what stays in the browser; what a message sends, through
+  whom, that anybody can read it, that no personal data belongs in it, and that we can't write
+  back. It says the same as the form.
+
+At the end stand the coffee link and, small, the version (`docs/feedback.md`).
 
 **Adding a topic** is one more entry in `HELP_SECTIONS` (`app/src/help/HelpScreen.tsx`): an id,
 a title and its body. `#/help/<id>` opens Help scrolled to that section, so another screen can
 link to it; tapping a topic in the contents scrolls to it every time, even when the hash already
 names it.
+
+## Give feedback
+
+`#/help/feedback` (`app/src/feedback/`), linked from Help: the form of `docs/feedback.md`, on a page
+of its own.
 
 ## The Sounds page
 

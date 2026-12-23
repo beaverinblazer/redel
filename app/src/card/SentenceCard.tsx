@@ -1,5 +1,5 @@
 import type { ComponentChildren } from "preact";
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useContext, useEffect, useRef, useState } from "preact/hooks";
 import type { KeyForms, Pattern, Sentence, Word } from "../content/schema.ts";
 import type { Grade, Mode, Schedule } from "../srs/schedule.ts";
 import {
@@ -8,7 +8,7 @@ import {
   type AudioPlayer,
   type AudioUrl,
 } from "./audio.ts";
-import { ReportProblem } from "../feedback/Feedback.tsx";
+import { FeedbackTo, ReportProblem } from "../feedback/Feedback.tsx";
 import { compareAnswer, describeSlips, type Cell, type Comparison } from "./compare.ts";
 import { partPattern } from "./partPattern.ts";
 import { loadAutoplay, saveAutoplay } from "./preferences.ts";
@@ -96,6 +96,7 @@ function Card(props: SentenceCardProps) {
   const [openWord, setOpenWord] = useState<number | undefined>(undefined);
   const [flag, setFlag] = useState<"closed" | "open" | "sent">("closed");
   const [flagNote, setFlagNote] = useState("");
+  const takesReports = useContext(FeedbackTo) !== undefined;
   const fieldRef = useRef<HTMLInputElement>(null);
 
   const play = (speed: number) => {
@@ -407,6 +408,9 @@ function Card(props: SentenceCardProps) {
       )}
 
       <div class="card-flag">
+        {takesReports && flag !== "open" && (
+          <p class="card-note">A flag stays on this device. A report is sent to us.</p>
+        )}
         {flag === "closed" && (
           <button
             type="button"

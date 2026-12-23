@@ -16,7 +16,9 @@ with every word shown in its parts, spaced repetition and audio.
    iCloud Drive. Redel reminds you after 14 days. Progress lives only in the browser, so this file
    is the only copy.
 4. **Moving between devices.** Export on one, **Import** on the other (it merges; nothing is lost).
-   The Home Screen app and Safari keep separate progress, so do the same between them.
+   The Home Screen app and Safari keep separate progress, and so do the two addresses
+   (<https://redel.beaverinblazer.site> and <https://redelapp.pages.dev>), so do the same between
+   them.
 5. **Updates.** After a change: `./redel deploy`. The app picks it up the next time it is opened.
 
 How learning works (ladders, parts, grades, how sentences come back) is in the app's **Help**.
@@ -28,6 +30,7 @@ How learning works (ladders, parts, grades, how sentences come back) is in the a
 - The sentence card (Read, Listen, Recall): `docs/card.md`
 - Today, sessions and Settings: `docs/today.md`
 - The first-run intro, Help and the grade line: `docs/help.md`
+- Feedback from learners, the coffee link and the version: `docs/feedback.md`
 - Audio generation and pruning: `docs/audio.md`
 - Install and offline use: `docs/offline.md`
 - Hosting and deploying: `docs/hosting.md`
