@@ -47,13 +47,13 @@ evenings never shift them.
    order. A session takes at most 100 (`REVIEW_CAP`); the rest wait for the next session. Reviews
    are capped so a missed week never shows several hundred at once.
 2. New sentences in curriculum order (unit, ladder, position in the ladder), up to the day's limit
-   (Settings, 10 by default, 0-50; Today suggests 15 once the learner reaches unit 4). New
+   (Settings, 10 by default, 0-50; Learn suggests 15 once the learner reaches unit 4). New
    sentences already started today on any device count against it. While more than 100 reviews
    are due, no new sentences come. **Learn 5 more** adds the next 5 past the limit (`moreNew`).
 
 **In a session**, Again puts the sentence back three cards later (or last, if fewer remain),
 shown in Read, or in Listen after a missed Recall; Good and Easy take it out of the session. The
-exam task that joins Today near the exam date belongs to the exam lab.
+exam task that joins Learn near the exam date belongs to the exam lab.
 
 ## Stored progress
 
@@ -135,7 +135,7 @@ desk, export on one (for example to iCloud Drive) and import the file on the oth
 
 **Backup reminder** (`app/src/backup/`). When there is something to lose (a schedule or a flag)
 and 14 days have passed since the last export or dismissal, or with neither since the first day
-studied, Today shows "Back up your progress." with Export and Not now. An export from the reminder
+studied, Learn shows "Back up your progress." with Export and Not now. An export from the reminder
 or from Settings counts; an import does not. Closing the share sheet
 without saving does not count as an export. The two dates are kept on the device
 (`redel.backup` in localStorage), not in the progress document.

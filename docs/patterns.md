@@ -9,7 +9,7 @@ stored progress (`docs/progress.md`) and writes nothing.
 `#/patterns`, in two groups, each in curriculum order (by the ladder that introduces the pattern;
 within a ladder, the order of `patterns.json`):
 
-- **Met**: patterns with at least one started sentence (as counted on Progress), each a 44px link
+- **Met**: patterns with at least one started sentence (as counted on Progress), each a row
   showing "*n* of *m* sentences learned".
 - **Not yet**: the rest as quiet links, titles only, under the unit that introduces them.
 
@@ -18,7 +18,7 @@ A sentence counts under every pattern it is tagged with (`patterns` in the ladde
 well on more than one day. `learned.ts` (`isLearned`, `summarisePatterns`, `notYetByUnit`) holds
 this.
 
-The list starts with a link to Grammar at a glance (below).
+A row over the list opens Grammar at a glance (below). On a laptop the two groups stand side by side.
 
 ## A pattern's page
 
@@ -61,7 +61,7 @@ in order:
 order, unit by unit: each unit's heading ("Unit 1 · Mina ja minu pere"), then its patterns, each a
 link with its title (and "recognise only" for R) and its one-line rule. It needs no unit loaded:
 the patterns and the unit titles (the outline) are in the content index. The grouping is `glanceUnits` (`glance.ts`): by the unit of the ladder that
-introduces a pattern, in the order of `summarisePatterns`. Patterns stays lit in the navigation.
+introduces a pattern, in the order of `summarisePatterns`. Patterns stays the lit tab.
 
 ## Diagrams
 

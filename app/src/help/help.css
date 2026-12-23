@@ -1,47 +1,57 @@
 /* The intro and Help: short text, small drawings in the token colours. */
-.intro,
-.help {
+.intro {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: var(--space-3);
-}
-
-.intro h1,
-.help h1 {
-  margin: 0;
+  gap: 18px;
 }
 
 .intro h1:focus {
   outline: none;
 }
 
-.intro p,
-.help p {
+.intro p {
   margin: 0;
+}
+
+.intro-far {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--touch);
+}
+
+.intro-far .track {
+  flex: 1;
 }
 
 .intro-count {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 
 .intro-example {
-  padding: var(--space-2) var(--space-3);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  font-size: var(--text-part);
 }
 
 .intro-list,
-.help ul {
+.help-section ul {
   margin: 0;
   padding-left: var(--space-4);
 }
 
+/* On a phone the way on stays at the bottom, in the same place on every screen. */
 .intro-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+  flex-direction: column;
+  margin-top: auto;
+  padding-top: var(--space-3);
+}
+
+@media (min-width: 48rem) {
+  .intro-buttons {
+    flex-direction: row;
+    margin-top: 0;
+  }
 }
 
 .picture {
@@ -84,35 +94,11 @@
   text-anchor: middle;
 }
 
-.help .help-contents {
-  list-style: none;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.help-contents a {
-  display: flex;
-  align-items: center;
-  min-height: var(--touch);
-  color: var(--accent);
-}
-
-.help .button {
-  align-self: flex-start;
-}
-
 .help-section {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--line);
-}
-
-.help-section h2 {
-  margin: 0;
-  font-size: 1.2rem;
+  scroll-margin-top: var(--space-3);
 }
 
 .help-grades {
@@ -149,11 +135,6 @@
   margin-left: 0;
 }
 
-.help-contents a:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
 .help-link {
   display: inline-flex;
   align-items: center;
@@ -161,16 +142,12 @@
   color: var(--accent);
 }
 
-.help .sounds-pair {
-  list-style: none;
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  display: flex;
-  flex-direction: column;
+.sounds-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
+  margin: 0;
+  list-style: none;
 }
 
 .sounds-pair li {
@@ -179,15 +156,23 @@
   gap: var(--space-3);
 }
 
-.help .sounds-play {
-  min-width: var(--touch);
+.sounds-play {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch);
   min-height: var(--touch);
-  align-self: center;
-  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--accent);
+  cursor: pointer;
 }
 
 .sounds-text strong {
-  font-size: 1.15rem;
+  font-size: 1.1875rem;
 }
 
 .sounds-text span {

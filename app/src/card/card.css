@@ -1,8 +1,9 @@
 /* The sentence card: mobile first, every control 44px tall, readable at 360px. */
 .card {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: 18px;
 }
 
 /* Focused when it opens, so a screen reader and the keyboard start on it; no ring for that. */
@@ -10,248 +11,300 @@
   outline: none;
 }
 
-/* Where the sentence sits: unit and ladder, and the ladder's title on its first sentence. */
-.card-place {
+.card p {
   margin: 0;
-  color: var(--muted);
-  font-size: 0.85rem;
 }
 
-.card-ladder {
-  margin: 0;
-  font-size: 1.15rem;
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.card-where {
+  min-width: 0;
+  padding-top: 0.625rem;
+  color: var(--muted);
+  font-size: var(--text-small);
+  overflow-wrap: anywhere;
+}
+
+.card-mode {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* On a new ladder's first sentence, the ladder's title. */
+.screen .card-ladder {
+  margin: var(--space-2) 0 0;
+  color: var(--text);
+  font-size: var(--text-part);
 }
 
 .card-ladder-label {
   display: block;
   color: var(--accent);
-  font-size: 0.8rem;
+  font-size: var(--text-small);
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
-.card-mode {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.8rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.card-et {
-  margin: 0;
-  font-size: var(--text-big);
-  line-height: 1.7;
-  overflow-wrap: anywhere;
-}
-
-.card-en {
-  margin: 0;
-  color: var(--muted);
-  font-size: 1.1rem;
-}
-
-.card-en--prompt {
-  color: var(--text);
-  font-size: 1.4rem;
-}
-
-.card-hint,
-.card-note {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
-.card-row {
+/* As tall with the button as with the words that take its place. */
+div.card-flag {
   display: flex;
-  flex-wrap: wrap;
+  flex: none;
   align-items: center;
-  gap: var(--space-2);
-}
-
-.btn {
+  max-width: 60%;
   min-height: var(--touch);
-  padding: 0 var(--space-3);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  cursor: pointer;
+  margin-inline-end: -10px;
 }
 
-.btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+/* The words end at the page's edge, where the button's picture does. */
+div.card-flag .card-note {
+  margin-inline-end: 10px;
 }
 
-.btn--primary {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
-.btn--quiet {
-  border-color: transparent;
-  background: transparent;
-  color: var(--muted);
-}
-
-.btn:focus-visible,
-.word:focus-visible,
-.grade:focus-visible,
-.card a:focus-visible,
-.card input:focus-visible,
-.card textarea:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-kbd {
-  margin-left: var(--space-1);
-  padding: 0 var(--space-1);
-  border: 1px solid currentColor;
-  border-radius: 4px;
-  font: 0.75rem var(--font);
-  opacity: 0.7;
-}
-
-/* Keys mean nothing on a touch screen. */
-@media (hover: none) {
-  kbd {
-    display: none;
-  }
-}
-
-.card-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--touch);
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
-.card-toggle input {
-  width: 20px;
-  height: 20px;
-}
-
-.card-sound {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
+form.card-flag,
 .card-answer {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  display: grid;
+  gap: 12px;
 }
 
 .card label {
-  font-size: 0.9rem;
   color: var(--muted);
+  font-size: var(--text-small);
 }
 
 .card-answer input,
 .card-flag textarea {
   width: 100%;
   min-height: var(--touch);
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--line);
+  padding: 10px 14px;
+  border: 1px solid var(--edge);
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--text);
   font: inherit;
-  font-size: 1.1rem;
+  font-size: 1.125rem;
 }
 
-/* A word is a tap target; the dotted line shows it opens. */
-.word {
+/* No bigger than a long word has room for, and a line is a finger high, so that words on two lines do not share a tap. */
+.card-et {
+  font-size: min(2.125rem, 14vw);
+  font-weight: var(--strong);
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  isolation: isolate;
+}
+
+.card-et--long {
+  font-size: min(1.75rem, 12vw);
+  line-height: 1.6;
+}
+
+.card-en {
+  margin-top: -10px !important;
+  color: var(--muted);
+  font-size: 1.1875rem;
+}
+
+.card-en--prompt {
+  margin-top: 0 !important;
+  color: var(--text);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.card-hint,
+.card-note {
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+/* A word and the punctuation that touches it stay on one line, unless they are wider than it. */
+.word-whole {
   display: inline-block;
-  min-width: var(--touch);
-  min-height: var(--touch);
+  max-width: 100%;
+}
+
+/* A word is as wide as its letters; an invisible box gives it its 44px target. */
+.word {
+  position: relative;
+  display: inline;
   margin: 0;
-  padding: 0 2px;
+  padding: 0;
   border: 0;
   border-bottom: 2px dotted var(--muted);
   background: none;
   color: inherit;
   font: inherit;
+  line-height: 1.2;
+  letter-spacing: inherit;
+  text-align: start;
   cursor: pointer;
 }
 
-/* A word new in the course: tinted, with a solid line rather than the dotted one. */
-.word--new {
-  border-bottom: 2px solid var(--text);
-  border-radius: 4px 4px 0 0;
-  background: var(--new-bg);
+.word::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, var(--touch));
+  height: var(--touch);
+  transform: translate(-50%, -50%);
 }
 
-.word[aria-expanded="true"] {
-  border-bottom: 2px solid var(--accent);
-  color: var(--accent);
+/* On the card every word opens, and the line under it says so. */
+.card-et .word {
+  border-bottom: 3px solid transparent;
 }
 
-.parts,
-.notes,
-.compare {
-  padding: var(--space-3);
+/* New in the course: tinted, and named "new". */
+.card-et .word--new {
+  color: var(--highlight-text);
+}
+
+/* Behind the letters of the whole sentence, so it never covers the comma after the word. */
+.card-et .word--new::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 -4px;
+  border-radius: 6px;
+  background: var(--highlight);
+}
+
+.word[aria-expanded="true"],
+.card-et .word[aria-expanded="true"] {
+  border-bottom: 3px solid var(--accent);
+}
+
+.card-sound,
+.speak {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+/* Replay, Slow and Speak side by side; with large letters under each other. */
+.sounds {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+.sound {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 64px;
+  padding: var(--space-2) 4px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
+  color: var(--accent);
+  font: inherit;
+  font-size: var(--text-small);
+  font-weight: 600;
+  cursor: pointer;
 }
 
-.parts p,
-.notes p,
-.compare p {
+.sound:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+/* Holding must not select text or open the phone's long-press menu. */
+.speak-hold {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.speak-hold--on {
+  border-color: var(--bad);
+  background: var(--bad-bg);
+  color: var(--bad);
+}
+
+/* One word's parts: each part and its meaning in two columns. */
+.parts {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) 18px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-card);
+  background: var(--soft);
+}
+
+.parts p {
   margin: 0;
 }
 
 .parts-title {
-  margin-bottom: var(--space-2) !important;
+  font-size: var(--text-part);
 }
 
 .parts-base,
 .parts-forms,
 .parts-extra {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 
 .parts ul {
+  display: grid;
+  grid-template-columns: fit-content(50%) minmax(0, 1fr);
+  gap: 0 var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .parts li {
-  padding: var(--space-1) 0;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  min-height: 2.25rem;
 }
 
 .part-text {
-  font-weight: 600;
-}
-
-.parts-forms {
-  margin-bottom: var(--space-2) !important;
+  min-width: 3.25rem;
+  color: var(--accent);
+  font-size: var(--text-part);
+  font-weight: var(--strong);
+  overflow-wrap: anywhere;
 }
 
 /* A part's meaning, linked to its pattern: a 44px target with the text's own line. */
 .part-link {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-width: var(--touch);
+  min-height: var(--touch);
+  color: var(--accent);
+}
+
+.notes,
+.compare {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
 }
 
 .notes {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  font-size: 0.95rem;
+  gap: 0;
+  padding-block: 6px 14px;
 }
 
 .notes a {
@@ -260,17 +313,17 @@ kbd {
   min-width: var(--touch);
   min-height: var(--touch);
   color: var(--accent);
+  font-weight: 600;
 }
 
-.compare {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+.compare-status {
+  font-weight: 600;
 }
 
 .compare-row {
   display: flex;
-  gap: var(--space-3);
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
   align-items: baseline;
 }
 
@@ -278,7 +331,7 @@ kbd {
   flex: none;
   width: 3.5rem;
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: var(--text-small);
 }
 
 .compare-cells {
@@ -309,76 +362,110 @@ kbd {
 .compare-slips {
   margin: 0;
   padding-left: var(--space-3);
-  font-size: 0.95rem;
 }
 
+/* At the bottom of a phone's screen, in reach of the thumb. */
 .grades {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: auto;
 }
 
-.grades-help {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.9rem;
+.grades-title {
+  flex: 1 0 100%;
+  font-size: var(--text-part);
+  font-weight: var(--strong);
+  text-align: center;
 }
 
 .grade {
   display: flex;
+  flex: 1 1 6rem;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   min-height: 64px;
-  padding: var(--space-2);
-  border: 1px solid var(--line);
+  padding: var(--space-2) 4px;
+  border: 2px solid transparent;
   border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--text);
   font: inherit;
   cursor: pointer;
 }
 
-.grade-name {
-  font-weight: 600;
-}
-
-.grade kbd {
-  margin: 0;
-  font-size: 0.7rem;
-}
-
-.grade--suggested {
-  border: 2px solid var(--accent);
-}
-
-.card-flag {
-  border-top: 1px solid var(--line);
-  padding-top: var(--space-2);
-}
-
-.card-flag form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-/* Holding must not select text or open the phone's long-press menu. */
-.speak-hold {
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-}
-
-.speak-hold--on {
-  border-color: var(--bad);
+.grade--again {
   background: var(--bad-bg);
   color: var(--bad);
 }
 
-.speak {
+.grade--good {
+  background: var(--soft);
+  color: var(--accent);
+}
+
+.grade--easy {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+.grade-name {
+  font-size: var(--text-part);
+  font-weight: var(--strong);
+}
+
+.grade-about {
+  font-size: var(--text-tiny);
+  font-weight: 500;
+}
+
+/* What the typed answer earned: an edge in the grade's own colour. */
+.grade--suggested {
+  border-color: currentcolor;
+}
+
+.card-foot {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+  margin-top: auto;
+}
+
+.grades + .card-foot {
+  margin-top: -8px;
+}
+
+.card-foot:empty {
+  display: none;
+}
+
+.card-foot .button--quiet {
+  margin-inline: auto -16px;
+}
+
+.card-toggle {
+  display: inline-flex;
+  align-items: center;
   gap: var(--space-2);
+  min-height: var(--touch);
+}
+
+.card-toggle input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+
+@media (min-width: 48rem) {
+  .grades {
+    margin-top: var(--space-2);
+  }
+}
+
+/* Where the system picks the colours, a line marks what is new. */
+@media (forced-colors: active) {
+  .card-et .word--new {
+    border-bottom: 3px double CanvasText;
+  }
 }

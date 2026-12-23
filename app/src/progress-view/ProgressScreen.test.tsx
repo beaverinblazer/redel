@@ -21,12 +21,30 @@ describe("Progress screen", () => {
       />,
     );
     expect(screen.getByRole("list", { name: "Totals" }).textContent).toBe(
-      "0 days in a row0 of 0 patterns met0 words met0 words known",
+      "0 words met0 words known0 days in a row0 of 0 patterns met",
     );
     expect(screen.getByText("None flagged.")).toBeTruthy();
     expect(
       screen.getByRole("meter", { name: "Unit 1 learned" }).getAttribute("aria-valuemax"),
     ).toBe("3");
+  });
+
+  it("the ring says how many sentences of the current unit are learned, then of the course", () => {
+    const ring = () => document.querySelector(".ring p")?.textContent;
+    const shown = (count: number) => {
+      const ids = ladderCurriculum().order.map((s) => s.id);
+      const p = ids.slice(0, count).reduce(
+        // Easy twice takes a sentence past the Read boxes.
+        (q, id) => recordAnswer(recordAnswer(q, id, "easy", now, "d"), id, "easy", now, "d"),
+        emptyProgress(),
+      );
+      render(<ProgressScreen progress={p} curriculum={ladderCurriculum()} clock={() => now} />);
+      const text = ring();
+      cleanup();
+      return text;
+    };
+    expect(shown(2)).toBe("2of 6 learnedin unit 1");
+    expect(shown(6)).toBe("6of 6 learnedin the course");
   });
 
   it("shows streak, minutes and flagged sentences with their text", () => {
@@ -78,8 +96,8 @@ describe("Progress screen", () => {
         clock={() => now}
       />,
     );
-    const link = screen.getByRole("link", { name: /Unit 1/ });
-    expect(link.textContent).toContain("Unit 1 · Tere");
+    const link = screen.getByRole("link", { name: /^Unit 1/ });
+    expect(link.textContent).toContain("Unit 1. Tere");
     expect(link.getAttribute("href")).toBe("#/progress/u01");
   });
 });

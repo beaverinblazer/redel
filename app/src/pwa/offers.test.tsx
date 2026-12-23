@@ -117,6 +117,7 @@ describe("updating", () => {
     const fake = await open(true);
     const worker = await fake.found();
     expect(start().disabled).toBe(true);
+    expect(start().textContent).toBe("Updating…");
     await fake.become(worker, "installed");
     expect(worker.messages).toEqual(["skip-waiting"]);
     expect(screen.queryByRole("button", { name: "Update" })).toBeNull();

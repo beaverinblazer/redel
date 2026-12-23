@@ -1,8 +1,9 @@
 import { useState } from "preact/hooks";
 import { contentAudioUrl, type AudioPlayer } from "../card/audio";
 import { defaultPlayer, keyFormsOf, WordParts } from "../card/SentenceCard";
-import { splitSentence } from "../card/words";
+import { SentenceWords } from "../card/SentenceWords";
 import type { KeyForms, Pattern, Sentence } from "../content/schema";
+import { Icon } from "../look/Icon";
 
 export interface SentenceRowProps {
   sentence: Sentence;
@@ -20,25 +21,9 @@ export function SentenceRow({ sentence, patterns, forms, player }: SentenceRowPr
   const url = contentAudioUrl(sentence);
   const word = open === undefined ? undefined : sentence.words[open];
   return (
-    <li class="srow">
+    <li class="srow surface">
       <p class="srow-et" lang="et">
-        {splitSentence(sentence.et, sentence.words).map((piece, index) =>
-          piece.kind === "gap" ? (
-            piece.text
-          ) : (
-            <button
-              key={index}
-              type="button"
-              class="word"
-              aria-expanded={open === piece.index}
-              onClick={() => {
-                setOpen(open === piece.index ? undefined : piece.index);
-              }}
-            >
-              {sentence.words[piece.index]?.text}
-            </button>
-          ),
-        )}
+        <SentenceWords sentence={sentence} open={open} onOpen={setOpen} />
       </p>
       <p class="srow-en" lang="en">
         {sentence.en}
@@ -60,7 +45,7 @@ export function SentenceRow({ sentence, patterns, forms, player }: SentenceRowPr
         {url !== undefined && (
           <button
             type="button"
-            class="btn"
+            class="button"
             aria-label={`Play: ${sentence.et}`}
             onClick={() => {
               setFailed(false);
@@ -69,10 +54,15 @@ export function SentenceRow({ sentence, patterns, forms, player }: SentenceRowPr
               });
             }}
           >
-            ▶ Play
+            <Icon name="play" size={20} />
+            Play
           </button>
         )}
-        {failed && <span role="status">The sound would not play.</span>}
+        {failed && (
+          <span class="card-note" role="status">
+            The sound would not play.
+          </span>
+        )}
         {patterns &&
           sentence.patterns.map((id) => (
             <a key={id} class="chip" href={`#/patterns/${id}`}>

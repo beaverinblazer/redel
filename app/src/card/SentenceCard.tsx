@@ -1,6 +1,7 @@
 import type { ComponentChildren } from "preact";
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import type { KeyForms, Pattern, Sentence, Word } from "../content/schema.ts";
+import { Icon } from "../look/Icon.tsx";
 import type { Grade, Mode, Schedule } from "../srs/schedule.ts";
 import {
   contentAudioUrl,
@@ -13,9 +14,9 @@ import { partPattern } from "./partPattern.ts";
 import { loadAutoplay, saveAutoplay } from "./preferences.ts";
 import { browserRecorder, type Recorder } from "./recorder.ts";
 import { errorName } from "./speak.ts";
-import { SpeakControls } from "./SpeakControls.tsx";
+import { SpeakButton, SpeakTake } from "./SpeakControls.tsx";
 import { useSpeak } from "./useSpeak.ts";
-import { splitSentence } from "./words.ts";
+import { SentenceWords } from "./SentenceWords.tsx";
 import "./card.css";
 
 export interface SentenceCardProps {
@@ -56,18 +57,24 @@ export interface SentenceCardProps {
   onReveal?: (() => void) | undefined;
   onGrade: (grade: Grade) => void;
   onFlag: (note: string) => void;
+  /** Stands at the card's foot, such as the way to end the session. */
+  foot?: ComponentChildren;
 }
 
 const MODE_LABEL: Record<Mode, string> = { read: "Read", listen: "Listen", recall: "Recall" };
 const GRADE_LABEL: Record<Grade, string> = { again: "Again", good: "Good", easy: "Easy" };
 const GRADES: readonly Grade[] = ["again", "good", "easy"];
 
-/** One line under the grade buttons: what each grade means in this mode. */
-export const GRADE_HELP: Record<Mode, string> = {
-  read: "Again: didn't follow it · Good: understood it with the help · Easy: knew it already",
-  listen: "Good: understood it before seeing the text",
-  recall: "Good: said or wrote it right",
+/** The words on each grade button: what it means in this mode. */
+export const GRADE_HELP: Record<Mode, Record<Grade, string>> = {
+  read: { again: "didn't follow", good: "with the help", easy: "knew it" },
+  listen: { again: "needed the text", good: "before the text", easy: "at once" },
+  recall: { again: "missed it", good: "got it right", easy: "right at once" },
 };
+/** A double tap on the last card must not reach the next: no reader answers sooner than this. */
+export const TAP_WAIT_MS = 400;
+/** From this many letters a sentence is set a little smaller. */
+const LONG_SENTENCE = 40;
 const LISTEN_PROMPT = "Listen and try to understand it. Then show the text.";
 const NO_AUDIO = "There is no sound for this sentence yet.";
 const BLOCKED = "The browser held the sound back. Tap Replay to hear it.";
@@ -96,6 +103,17 @@ function Card(props: SentenceCardProps) {
   const [flag, setFlag] = useState<"closed" | "open" | "sent">("closed");
   const [flagNote, setFlagNote] = useState("");
   const fieldRef = useRef<HTMLInputElement>(null);
+  const changedAtRef = useRef(0);
+  useLayoutEffect(() => {
+    changedAtRef.current = performance.now();
+  }, [revealed]);
+  /** Drops a tap that comes too soon to be meant for what now stands under the finger. */
+  const dropEarlyTap = (event: MouseEvent) => {
+    // A click made with a key or by a screen reader counts no taps.
+    if (event.detail === 0 || performance.now() - changedAtRef.current >= TAP_WAIT_MS) return;
+    event.preventDefault();
+    event.stopPropagation();
+  };
 
   const play = (speed: number) => {
     if (url === undefined) return;
@@ -215,55 +233,122 @@ function Card(props: SentenceCardProps) {
   const marked = new Set(props.marked);
   const soundVisible = mode !== "recall" || revealed;
   const message = soundVisible ? (url === undefined ? NO_AUDIO : soundNote) : undefined;
-  const sound = soundVisible && (
+  // Before a Recall answer only the learner's own voice: the sentence's would give it away.
+  const sound = (
     <div class="card-sound">
-      <div class="card-row">
-        <button
-          type="button"
-          class="btn"
-          disabled={url === undefined}
-          onClick={() => {
-            play(1);
-          }}
-        >
-          Replay <kbd>r</kbd>
-        </button>
-        <button
-          type="button"
-          class="btn"
-          disabled={url === undefined}
-          onClick={() => {
-            play(0.75);
-          }}
-        >
-          Slow 0.75×
-        </button>
-        {mode !== "listen" && (
-          <label class="card-toggle">
-            <input type="checkbox" checked={autoplay} onChange={toggleAutoplay} />
-            Play sound by itself
-          </label>
+      <div class="sounds">
+        {soundVisible && (
+          <>
+            <button
+              type="button"
+              class="sound"
+              disabled={url === undefined}
+              onClick={() => {
+                play(1);
+              }}
+            >
+              <Icon name="sound" />
+              <span>
+                Replay <kbd>r</kbd>
+              </span>
+            </button>
+            <button
+              type="button"
+              class="sound"
+              disabled={url === undefined}
+              onClick={() => {
+                play(0.75);
+              }}
+            >
+              <Icon name="time" />
+              Slow
+            </button>
+          </>
         )}
+        <SpeakButton speak={speak} />
       </div>
       {message !== undefined && (
         <p class="card-note" role="status">
           {message}
         </p>
       )}
-      <SpeakControls speak={speak} hasVoice={url !== undefined} />
+      <SpeakTake speak={speak} hasVoice={url !== undefined} hidden={!soundVisible} />
     </div>
   );
-  // Before a Recall answer only the learner's own voice: the sentence's would give it away.
-  const early = !soundVisible && (
-    <div class="card-sound">
-      <SpeakControls speak={speak} hasVoice={url !== undefined} hidden />
-    </div>
+  const wordHint = (
+    <p class="card-hint">
+      Tap any word to see its parts.
+      {marked.size > 0 && " New is marked."}
+    </p>
   );
 
   return (
-    <article class="card" data-mode={mode} aria-label={`${MODE_LABEL[mode]} card`} tabIndex={-1}>
-      {props.heading}
-      <p class="card-mode">{MODE_LABEL[mode]}</p>
+    <article
+      class="card"
+      data-mode={mode}
+      aria-label={`${MODE_LABEL[mode]} card`}
+      tabIndex={-1}
+      onClickCapture={dropEarlyTap}
+    >
+      <div class="card-head">
+        <div class="card-where">
+          <p class="card-mode">{MODE_LABEL[mode]}</p>
+          {props.heading}
+        </div>
+        <div class="card-flag">
+          {flag === "sent" ? (
+            <p class="card-note" role="status">
+              Flagged.<span class="unseen"> It is kept for a later fix.</span>
+            </p>
+          ) : (
+            <button
+              type="button"
+              class="icon-button"
+              aria-expanded={flag === "open"}
+              onClick={() => {
+                setFlag(flag === "open" ? "closed" : "open");
+              }}
+            >
+              <Icon name="flag" label="Flag this sentence" />
+            </button>
+          )}
+        </div>
+      </div>
+      {flag === "open" && (
+        <form
+          class="card-flag surface"
+          onSubmit={(event) => {
+            event.preventDefault();
+            onFlag(flagNote.trim());
+            setFlag("sent");
+          }}
+        >
+          <label for="card-flag-note">What looks wrong? (optional)</label>
+          <textarea
+            id="card-flag-note"
+            rows={2}
+            maxLength={500}
+            value={flagNote}
+            onInput={(event) => {
+              setFlagNote(event.currentTarget.value);
+            }}
+          />
+          <div class="buttons">
+            <button type="submit" class="button button--primary">
+              Send flag
+            </button>
+            <button
+              type="button"
+              class="button"
+              onClick={() => {
+                setFlag("closed");
+              }}
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      )}
 
       {mode === "recall" && (
         <p class="card-en card-en--prompt" lang="en">
@@ -289,13 +374,13 @@ function Card(props: SentenceCardProps) {
               setTyped(event.currentTarget.value);
             }}
           />
-          <div class="card-row">
-            <button type="submit" class="btn btn--primary" disabled={typed.trim() === ""}>
+          <div class="buttons">
+            <button type="submit" class="button button--primary" disabled={typed.trim() === ""}>
               Check
             </button>
             <button
               type="button"
-              class="btn"
+              class="button"
               onClick={() => {
                 reveal();
               }}
@@ -309,12 +394,11 @@ function Card(props: SentenceCardProps) {
       {mode === "listen" && !revealed && <p class="card-hint">{LISTEN_PROMPT}</p>}
 
       {!revealed && sound}
-      {early}
 
       {mode === "listen" && !revealed && (
         <button
           type="button"
-          class="btn btn--primary"
+          class="button button--primary button--big"
           onClick={() => {
             reveal();
           }}
@@ -325,29 +409,16 @@ function Card(props: SentenceCardProps) {
 
       {revealed && (
         <>
-          <p class="card-et" lang="et">
-            {splitSentence(sentence.et, sentence.words).map((piece, index) =>
-              piece.kind === "gap" ? (
-                piece.text
-              ) : (
-                <button
-                  key={index}
-                  type="button"
-                  class={marked.has(piece.index) ? "word word--new" : "word"}
-                  aria-label={
-                    marked.has(piece.index)
-                      ? `${sentence.words[piece.index]?.text ?? ""}, new`
-                      : undefined
-                  }
-                  aria-expanded={openWord === piece.index}
-                  onClick={() => {
-                    setOpenWord(openWord === piece.index ? undefined : piece.index);
-                  }}
-                >
-                  {sentence.words[piece.index]?.text}
-                </button>
-              ),
-            )}
+          <p
+            class={sentence.et.length > LONG_SENTENCE ? "card-et card-et--long" : "card-et"}
+            lang="et"
+          >
+            <SentenceWords
+              sentence={sentence}
+              open={openWord}
+              onOpen={setOpenWord}
+              marked={marked}
+            />
           </p>
           {mode !== "recall" && (
             <p class="card-en" lang="en">
@@ -364,12 +435,11 @@ function Card(props: SentenceCardProps) {
               patterns={props.patterns}
               patternHref={props.patternHref}
               onPattern={props.onPattern}
-            />
+            >
+              {wordHint}
+            </WordParts>
           ) : (
-            <p class="card-hint">
-              Tap a word to see its parts.
-              {marked.size > 0 && " New is marked."}
-            </p>
+            wordHint
           )}
           <Notes
             sentence={sentence}
@@ -379,12 +449,10 @@ function Card(props: SentenceCardProps) {
             onPattern={props.onPattern}
           />
 
-          <div
-            class="grades"
-            role="group"
-            aria-label="How did it go?"
-            aria-describedby="card-grade-help"
-          >
+          <div class="grades" role="group" aria-labelledby="card-grades">
+            <p id="card-grades" class="grades-title">
+              How did it go?
+            </p>
             {GRADES.map((answer, index) => (
               <button
                 key={answer}
@@ -394,68 +462,24 @@ function Card(props: SentenceCardProps) {
                   onGrade(answer);
                 }}
               >
-                <span class="grade-name">{GRADE_LABEL[answer]}</span>
-                <kbd>{index + 1}</kbd>
+                <span class="grade-name">
+                  {GRADE_LABEL[answer]} <kbd>{index + 1}</kbd>
+                </span>
+                <span class="grade-about">{GRADE_HELP[mode][answer]}</span>
               </button>
             ))}
           </div>
-          <p id="card-grade-help" class="grades-help">
-            {GRADE_HELP[mode]}
-          </p>
         </>
       )}
 
-      <div class="card-flag">
-        {flag === "closed" && (
-          <button
-            type="button"
-            class="btn btn--quiet"
-            onClick={() => {
-              setFlag("open");
-            }}
-          >
-            Flag this sentence
-          </button>
+      <div class="card-foot">
+        {soundVisible && mode !== "listen" && (
+          <label class="card-toggle">
+            <input type="checkbox" checked={autoplay} onChange={toggleAutoplay} />
+            Play sound by itself
+          </label>
         )}
-        {flag === "open" && (
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              onFlag(flagNote.trim());
-              setFlag("sent");
-            }}
-          >
-            <label for="card-flag-note">What looks wrong? (optional)</label>
-            <textarea
-              id="card-flag-note"
-              rows={2}
-              maxLength={500}
-              value={flagNote}
-              onInput={(event) => {
-                setFlagNote(event.currentTarget.value);
-              }}
-            />
-            <div class="card-row">
-              <button type="submit" class="btn btn--primary">
-                Send flag
-              </button>
-              <button
-                type="button"
-                class="btn"
-                onClick={() => {
-                  setFlag("closed");
-                }}
-              >
-                Cancel
-              </button>
-            </div>
-          </form>
-        )}
-        {flag === "sent" && (
-          <p class="card-note" role="status">
-            Flagged. It is kept for a later fix.
-          </p>
-        )}
+        {props.foot}
       </div>
     </article>
   );
@@ -483,6 +507,8 @@ export interface WordPartsProps {
   patternHref?: ((id: string) => string) | undefined;
   /** Opens a pattern in place instead of following its link. */
   onPattern?: ((id: string) => void) | undefined;
+  /** Stands under the parts. */
+  children?: ComponentChildren;
 }
 
 /** A link's click handler that opens the pattern in place, when the host can. */
@@ -531,21 +557,24 @@ export function WordParts(props: WordPartsProps) {
               <span class="part-text" lang="et">
                 {index > 0 ? "-" : ""}
                 {part.text}
-              </span>{" "}
-              ={" "}
-              {pattern === undefined ? (
-                part.meaning
-              ) : (
-                <a
-                  class="part-link"
-                  href={(patternHref ?? patternLink)(pattern)}
-                  onClick={openInPlace(onPattern, pattern)}
-                  aria-label={`${part.meaning}, pattern: ${title ?? pattern}`}
-                >
-                  {part.meaning}
-                </a>
-              )}
-              {part.note !== undefined && <em> ({part.note})</em>}
+              </span>
+              {/* The two columns say it to the eye. */}
+              <span class="unseen"> = </span>
+              <span>
+                {pattern === undefined ? (
+                  part.meaning
+                ) : (
+                  <a
+                    class="part-link"
+                    href={(patternHref ?? patternLink)(pattern)}
+                    onClick={openInPlace(onPattern, pattern)}
+                    aria-label={`${part.meaning}, pattern: ${title ?? pattern}`}
+                  >
+                    {part.meaning}
+                  </a>
+                )}
+                {part.note !== undefined && <em> ({part.note})</em>}
+              </span>
             </li>
           );
         })}
@@ -557,6 +586,7 @@ export function WordParts(props: WordPartsProps) {
         </p>
       )}
       {word.note !== undefined && <p class="parts-extra">{word.note}</p>}
+      {props.children}
     </section>
   );
 }
@@ -573,7 +603,7 @@ function Notes(props: {
   return (
     <aside class="notes" aria-label="Notes">
       {notes.map((note, index) => (
-        <div key={index} class="note">
+        <div key={index}>
           {note.pattern !== undefined && (
             <a
               href={(props.href ?? patternLink)(note.pattern)}

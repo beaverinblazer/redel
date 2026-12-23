@@ -5,6 +5,7 @@ import type { SoundItem } from "../content/schema";
 import { sounds } from "../content/sounds";
 import type { Back } from "../back";
 import { BackLink } from "../BackLink";
+import { Icon } from "../look/Icon";
 import "./help.css";
 
 const TO_HELP: Back = { href: "#/help", label: "Help" };
@@ -33,13 +34,13 @@ export function SoundsPage({
         {url !== undefined && (
           <button
             type="button"
-            class="button sounds-play"
+            class="sounds-play"
             aria-label={`Play: ${spoken}`}
             onClick={() => {
               play(url);
             }}
           >
-            ▶
+            <Icon name="play" />
           </button>
         )}
         <span class="sounds-text">
@@ -55,7 +56,7 @@ export function SoundsPage({
     );
   };
   return (
-    <div class="help">
+    <div class="parts-of-screen">
       <BackLink back={back} />
       <h1>Sounds of Estonian</h1>
       <p>
@@ -64,11 +65,11 @@ export function SoundsPage({
       </p>
       {failed && <p role="status">The sound would not play.</p>}
       {sounds.groups.map((group) => (
-        <section key={group.id} class="help-section" aria-label={group.title}>
+        <section key={group.id} class="part-of-screen" aria-label={group.title}>
           <h2>{group.title}</h2>
           <p>{group.intro}</p>
           {group.pairs.map((pair) => (
-            <ul key={pair.id} class="sounds-pair">
+            <ul key={pair.id} class="sounds-pair surface">
               {pair.items.map(row)}
             </ul>
           ))}

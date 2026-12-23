@@ -1,6 +1,7 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { dayMinutes, introSteps, type IntroStep } from "./first-run";
+import { Meter } from "../look/Meter";
 import { LadderPicture, ModesPicture } from "./pictures";
 import "./help.css";
 
@@ -58,21 +59,24 @@ export function Intro({ homeScreen, newPerDay, onClose }: IntroProps) {
   const screen = SCREENS[step](newPerDay);
   return (
     <section class="intro" aria-label="Introduction">
-      <p class="intro-count">
-        {index + 1} of {steps.length}
-      </p>
+      <div class="intro-far">
+        <Meter value={index + 1} max={steps.length} />
+        <p class="intro-count">
+          {index + 1} of {steps.length}
+        </p>
+      </div>
       <h1 ref={headingRef} tabIndex={-1}>
         {screen.title}
       </h1>
       {screen.body}
-      <div class="intro-buttons">
+      <div class="buttons intro-buttons">
         {step === "install" ? (
-          <button type="button" class="button button--primary" onClick={next}>
+          <button type="button" class="button button--primary button--big" onClick={next}>
             Not now
           </button>
         ) : (
           <>
-            <button type="button" class="button button--primary" onClick={next}>
+            <button type="button" class="button button--primary button--big" onClick={next}>
               {last ? "Start learning" : "Next"}
             </button>
             {index > 0 && steps[index - 1] !== "install" && (
@@ -139,7 +143,7 @@ const SCREENS: Record<IntroStep, (newPerDay: number) => Screen> = {
           Estonian builds words from parts. Tap a word in a sentence and Redel shows each part and
           what it means:
         </p>
-        <p class="intro-example">
+        <p class="intro-example surface">
           <strong lang="et">koolis</strong> = <span lang="et">kooli</span> (school) +{" "}
           <span lang="et">-s</span> (in)
         </p>
@@ -189,7 +193,7 @@ const SCREENS: Record<IntroStep, (newPerDay: number) => Screen> = {
             <strong>Recall</strong>: see the English, then say or type the Estonian.
           </li>
         </ul>
-        <p>Help, from Learn or Settings, explains it all again and shows this intro.</p>
+        <p>The Help tab explains it all again and shows this intro.</p>
       </>
     ),
   }),

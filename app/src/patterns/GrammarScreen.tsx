@@ -4,6 +4,7 @@ import { BackLink } from "../BackLink";
 import type { LadderInfo } from "../content/outline";
 import type { Pattern } from "../content/schema";
 import { UnitName } from "../content/UnitName";
+import { Row, Rows } from "../look/Rows";
 import { glanceUnits } from "./glance";
 import { Rich } from "./Rich";
 import "./patterns.css";
@@ -23,34 +24,38 @@ const TO_PATTERNS: Back = { href: "#/patterns", label: "Patterns" };
 export function GrammarScreen({ patterns, ladders, back = TO_PATTERNS }: GrammarScreenProps) {
   const glance = useMemo(() => glanceUnits(patterns.values(), ladders), [patterns, ladders]);
   return (
-    <>
+    <div class="parts-of-screen">
       <BackLink back={back} />
       <h1>Grammar at a glance</h1>
       <p class="pattern-kind">
         Every pattern in the order the course teaches it. Tap one for its explanation and sentences.
       </p>
       {glance.map((unit) => (
-        <section key={unit.unit} aria-labelledby={`glance-u${String(unit.unit)}`}>
+        <section
+          key={unit.unit}
+          class="part-of-screen"
+          aria-labelledby={`glance-u${String(unit.unit)}`}
+        >
           <h2 id={`glance-u${String(unit.unit)}`}>
             <UnitName unit={unit.unit} title={unit.title} />
           </h2>
-          <ol class="plist">
+          <Rows>
             {unit.patterns.map((pattern) => (
-              <li key={pattern.id}>
-                <a class="plink" href={`#/patterns/${pattern.id}`}>
-                  <span class="plink-title">
-                    {pattern.title}
-                    {pattern.kind === "R" && <span class="plink-count"> · recognise only</span>}
-                  </span>
-                  <span class="plink-count glance-rule">
+              <Row
+                key={pattern.id}
+                title={pattern.title}
+                about={
+                  <>
+                    {pattern.kind === "R" && "Recognise only. "}
                     <Rich text={pattern.explanation} />
-                  </span>
-                </a>
-              </li>
+                  </>
+                }
+                href={`#/patterns/${pattern.id}`}
+              />
             ))}
-          </ol>
+          </Rows>
         </section>
       ))}
-    </>
+    </div>
   );
 }

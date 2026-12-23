@@ -53,7 +53,7 @@ describe("the first-run intro", () => {
     expect(screen.queryByRole("navigation", { name: "Main" })).toBeNull();
   });
 
-  it("goes through ladder, parts, day and modes, then opens Today", () => {
+  it("goes through ladder, parts, day and modes, then opens Learn", () => {
     open();
     const titles = [heading()];
     for (let i = 0; i < 3; i++) {
@@ -71,7 +71,7 @@ describe("the first-run intro", () => {
     click("Next");
     click("Start learning");
     expect(intro()).toBeNull();
-    expect(heading()).toBe("Today");
+    expect(heading()).toBe("Learn");
   });
 
   it("is shown once: finished, it does not open again", () => {
@@ -81,14 +81,14 @@ describe("the first-run intro", () => {
     cleanup();
     open(storage);
     expect(intro()).toBeNull();
-    expect(heading()).toBe("Today");
+    expect(heading()).toBe("Learn");
   });
 
   it("can be skipped from any screen, and skipping counts as seen", () => {
     const storage = open();
     click("Next");
     click("Skip");
-    expect(heading()).toBe("Today");
+    expect(heading()).toBe("Learn");
     expect(storage.getItem(INTRO_SEEN_KEY)).not.toBeNull();
     cleanup();
     open(storage);
@@ -107,7 +107,7 @@ describe("the first-run intro", () => {
     fireEvent.keyDown(document.body, { key: "ArrowLeft" });
     expect(heading()).toBe("Estonian from zero to B1, a sentence at a time");
     fireEvent.keyDown(document.body, { key: "Escape" });
-    expect(heading()).toBe("Today");
+    expect(heading()).toBe("Learn");
   });
 
   it("draws the ladder and the three modes as pictures", () => {
@@ -171,25 +171,20 @@ describe("the Home Screen step", () => {
 });
 
 describe("Help", () => {
-  it("opens from the Today header", () => {
-    open(appStorage());
-    expect(screen.getByRole("link", { name: "Help" }).getAttribute("href")).toBe("#/help");
+  it("is a tab of its own, with no Back", () => {
     location.hash = "#/help";
-    cleanup();
     open(appStorage());
     expect(heading()).toBe("Help");
+    expect(screen.getByRole("link", { name: "Help" }).getAttribute("aria-current")).toBe("page");
+    expect(screen.queryByRole("link", { name: /^Back to/ })).toBeNull();
   });
 
   it("opens from Settings", () => {
     location.hash = "#/settings";
     open(appStorage());
-    expect(screen.getByRole("link", { name: /Help/ }).getAttribute("href")).toBe("#/help");
-  });
-
-  it("keeps Learn as the current tab, like Settings", () => {
-    location.hash = "#/help";
-    open(appStorage());
-    expect(screen.getByRole("link", { name: "Learn" }).getAttribute("aria-current")).toBe("page");
+    expect(screen.getByRole("link", { name: /how Redel works/ }).getAttribute("href")).toBe(
+      "#/help",
+    );
   });
 
   it("covers the method, grades, keys, backup, offline, flags and exam practice", () => {

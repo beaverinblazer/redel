@@ -118,7 +118,7 @@ export function pageProblems(html: string): string[] {
     "its JSON-LD describes the app in other words than the page",
   );
 
-  const served = inside(html, /<div id="app">\s*<main class="served">/, "</main>");
+  const served = inside(html, /<div id="app">\s*<main class="screen served">/, "</main>");
   need(words(inside(served, /<h1>/, "</h1>")).includes("Estonian"), "serves no heading");
   const text = words(served.replace(/<h1>.*?<\/h1>|<noscript>.*?<\/noscript>/gs, ""));
   for (const said of ["free", "no account", "Estonian", "B1"])

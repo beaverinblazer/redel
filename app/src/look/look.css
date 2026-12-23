@@ -1,0 +1,469 @@
+/* The parts every screen is made of: icons, buttons, rows, bars, the ring and the blue card. */
+.icon {
+  flex: none;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Every button: 44px tall, a visible focus ring. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--touch);
+  padding: var(--space-2) var(--space-3);
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button--primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.button--big {
+  min-height: 54px;
+  font-size: var(--text-part);
+  font-weight: var(--strong);
+}
+
+/* For what may be left alone, such as "Not now". */
+.button--quiet {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+
+.button--danger {
+  border-color: var(--bad);
+  background: var(--bad);
+  color: var(--on-bad);
+}
+
+.button--danger-outline {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+
+.button:disabled {
+  border-color: var(--line);
+  background: transparent;
+  color: var(--muted);
+  cursor: default;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+kbd {
+  padding: 0 var(--space-1);
+  border: 1px solid currentcolor;
+  border-radius: 4px;
+  font: 0.75rem var(--font);
+}
+
+/* Keys mean nothing on a touch screen. */
+@media (hover: none) {
+  kbd {
+    display: none;
+  }
+}
+
+/* The top of a tab's screen. */
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+  min-height: var(--touch);
+  margin-bottom: var(--space-2);
+}
+
+/* An icon to tap, a finger wide, drawn in line with the edge of the text. */
+.icon-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch);
+  min-height: var(--touch);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+/* Back, at the top of every screen outside the tabs. */
+.back-link {
+  margin-bottom: -10px;
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-2);
+  min-width: var(--touch);
+  min-height: var(--touch);
+  color: var(--accent);
+  text-decoration: none;
+}
+
+/* A white card on the page. */
+.surface {
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  list-style: none;
+}
+
+.rows > li + li {
+  border-top: 1px solid var(--line);
+}
+
+/* With large letters what stands at the end goes under the words. */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) 14px;
+  width: 100%;
+  min-height: var(--touch);
+  padding: 12px 14px;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+}
+
+button.row {
+  cursor: pointer;
+}
+
+/* Inside the card, whose edge would hide a ring around the row. */
+.row:focus-visible {
+  outline-offset: -2px;
+}
+
+.row > .icon {
+  color: var(--muted);
+}
+
+.row-words {
+  display: flex;
+  flex: 1 1 7rem;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.row-title {
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.row-about,
+.row-end {
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+.row-end {
+  flex: none;
+}
+
+.tile {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.75rem;
+  background: var(--soft);
+  color: var(--accent);
+}
+
+.tile--done {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+.track {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.track-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: var(--accent);
+}
+
+.ring {
+  position: relative;
+  flex: none;
+  width: 9rem;
+  height: 9rem;
+}
+
+.ring circle {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 12;
+}
+
+/* It begins at the top. */
+.ring .ring-done {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: center;
+}
+
+.ring p {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-tiny);
+}
+
+.ring strong {
+  color: var(--text);
+  font-size: 1.875rem;
+  line-height: 1.1;
+}
+
+/* Big figures, each with its words under it. */
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr));
+  gap: 12px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.figures li {
+  display: flex;
+  flex-direction: column;
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+.figures strong {
+  color: var(--text);
+  font-size: var(--text-big);
+  line-height: 1.2;
+}
+
+/* A part's heading, with a few words at the end of its line. */
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+}
+
+.aside {
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: 22px 20px 20px;
+  /* Seen only where the system picks the colours. */
+  border: 1px solid transparent;
+  border-radius: var(--radius-hero);
+  background: var(--hero);
+  color: var(--hero-text);
+  overflow-wrap: anywhere;
+}
+
+/* With large letters the picture goes under the title. */
+.hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hero-words {
+  display: grid;
+  flex: 1 1 8rem;
+  gap: 6px;
+  min-width: 0;
+}
+
+.screen .hero-title {
+  margin: 0;
+  font-size: 1.5625rem;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+
+.screen .hero p {
+  margin: 0;
+}
+
+.hero-over,
+.hero-far {
+  color: var(--hero-muted);
+  font-size: var(--text-small);
+}
+
+.hero-far {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.hero .track {
+  background: color-mix(in srgb, var(--hero-text) 25%, transparent);
+}
+
+.hero .track-fill {
+  background: var(--sun);
+}
+
+.hero .button {
+  border-color: var(--hero-text);
+  background: none;
+  color: var(--hero-text);
+}
+
+.hero .button--primary {
+  border-color: var(--hero-button);
+  background: var(--hero-button);
+  color: var(--hero-button-text);
+}
+
+.hero .button:disabled {
+  border-color: var(--hero-muted);
+  background: none;
+  color: var(--hero-muted);
+}
+
+.hero .button:focus-visible {
+  outline-color: var(--hero-text);
+}
+
+.ladder-picture {
+  flex: none;
+  height: 6rem;
+  margin-inline: 14px;
+  fill: var(--hero-text);
+}
+
+.ladder-picture .ahead {
+  opacity: 0.4;
+}
+
+.ladder-picture .next {
+  fill: var(--sun);
+}
+
+@media (min-width: 64rem) {
+  .hero {
+    position: relative;
+    align-items: flex-start;
+    padding: 34px 44px;
+    padding-right: calc(44px + 14rem);
+    border-radius: 24px;
+  }
+
+  .screen .hero-title {
+    font-size: 2.375rem;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .hero-over,
+  .hero-far {
+    font-size: var(--text-base);
+  }
+
+  .hero-far {
+    width: min(100%, 26rem);
+  }
+
+  .hero .button {
+    padding-inline: var(--space-5);
+  }
+
+  .hero .ladder-picture {
+    position: absolute;
+    top: 50%;
+    right: 44px;
+    height: min(15rem, 80%);
+    margin: 0;
+    transform: translateY(-50%);
+  }
+}
+
+/* Read out, not seen. */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Colours the system picks for itself would hide what a bar says. */
+@media (forced-colors: active) {
+  .track {
+    border: 1px solid CanvasText;
+  }
+
+  .track-fill {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+}

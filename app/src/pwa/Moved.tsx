@@ -10,7 +10,7 @@ export function Moved({ host, storage }: { host: string; storage: KeyValueStorag
   if (host !== OLD_HOST || dismissed) return null;
   return (
     <aside class="offer" aria-label="New address">
-      <p>
+      <p class="aside">
         Redel&apos;s home is now <a href={HOME}>{HOME}</a>. Export and Import, in{" "}
         <a href="#/settings">Settings</a>, bring your progress along.
       </p>

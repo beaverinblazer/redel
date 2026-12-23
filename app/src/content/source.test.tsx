@@ -1,7 +1,7 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/preact";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/preact";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
-import { appStorage } from "../testing";
+import { appStorage, cardCount, dayLine } from "../testing";
 import { contentSource } from "./source";
 
 afterEach(() => {
@@ -50,11 +50,13 @@ describe("content loaded a unit at a time", () => {
     const { loaders, source } = twoUnits();
     const storage = appStorage();
     render(<App storage={storage} content={source} />);
-    expect(screen.getByText("2 new · about 1 min")).toBeTruthy();
+    expect(dayLine()).toBe("2 cards today, about 1 minute");
     expect(loaders[1]).not.toHaveBeenCalled();
     await source.load([]);
     fireEvent.click(screen.getByRole("button", { name: "Start" }));
-    expect(await screen.findByText("Card 1 of 2")).toBeTruthy();
+    await waitFor(() => {
+      expect(cardCount()).toBe("Card 1 of 2");
+    });
     expect(loaders[1]).toHaveBeenCalledOnce();
     expect(loaders[2]).toHaveBeenCalledOnce();
   });
@@ -91,15 +93,28 @@ describe("content loaded a unit at a time", () => {
     expect(await screen.findByText(/could not be loaded/)).toBeTruthy();
     location.hash = "#/today";
     fireEvent.click(await screen.findByRole("button", { name: "Start" }));
-    expect(await screen.findByText("Card 1 of 2")).toBeTruthy();
+    await waitFor(() => {
+      expect(cardCount()).toBe("Card 1 of 2");
+    });
     expect(screen.queryByText(/could not be loaded/)).toBeNull();
+  });
+
+  it("Learn says so when Start cannot load the day's sentences", async () => {
+    const { loaders, source } = twoUnits();
+    loaders[1].mockImplementation(() => Promise.reject(new Error("offline")));
+    location.hash = "#/today";
+    render(<App storage={appStorage()} content={source} />);
+    expect(screen.queryByRole("alert")).toBeNull();
+    fireEvent.click(await screen.findByRole("button", { name: "Start" }));
+    expect((await screen.findByRole("alert")).textContent).toMatch(/could not be loaded/);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Learn");
   });
 
   it("shows Progress once every unit is there", async () => {
     location.hash = "#/progress";
     render(<App storage={appStorage()} content={twoUnits().source} />);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Progress");
-    expect(await screen.findByText("Unit 2")).toBeTruthy();
+    expect(await screen.findByRole("link", { name: /^Unit 2/ })).toBeTruthy();
   });
 
   it("has the titles from the start and each unit's marks and forms once it is loaded", async () => {

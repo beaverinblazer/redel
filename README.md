@@ -27,8 +27,9 @@ How learning works (ladders, parts, grades, how sentences come back) is in the a
 - The content format and its check: `docs/content.md`
 - Scheduling and stored progress: `docs/progress.md`
 - The sentence card (Read, Listen, Recall): `docs/card.md`
-- Today, sessions and Settings: `docs/today.md`
-- The first-run intro, Help and the grade line: `docs/help.md`
+- Learn, sessions and Settings: `docs/today.md`
+- The first-run intro, Help and the words on the grades: `docs/help.md`
+- How it looks: `docs/look/`
 - Audio generation and pruning: `docs/audio.md`
 - Install and offline use: `docs/offline.md`
 - Hosting, deploying and being found in a search: `docs/hosting.md`
