@@ -71,6 +71,31 @@ a {
   gap: 12px;
 }
 
+/* Side by side on a laptop, under each other on a phone. */
+.columns,
+.column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+}
+
+.column:empty {
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  .parts-of-screen,
+  .column {
+    gap: 28px;
+  }
+
+  .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
+    align-items: start;
+  }
+}
+
 .parts-of-screen p {
   margin: 0;
 }

@@ -37,20 +37,18 @@ describe("app shell", () => {
     expect(tabs.compareDocumentPosition(main) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it("every navigation link opens a screen that shows its own heading; Learn's says Today", () => {
+  it("every navigation link opens a screen that shows its own heading", () => {
     for (const s of SCREENS) {
       location.hash = `#/${s.id}`;
       render(<App />);
-      expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
-        s.id === "today" ? "Today" : s.label,
-      );
+      expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(s.label);
       cleanup();
     }
   });
 
-  it("opens on Learn, headed Today, and marks it as the current tab", () => {
+  it("opens on Learn and marks it as the current tab", () => {
     render(<App />);
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Today");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Learn");
     expect(screen.getByRole("link", { name: "Learn" }).getAttribute("aria-current")).toBe("page");
   });
 

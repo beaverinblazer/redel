@@ -2,7 +2,8 @@ import { addDays, type LocalDate } from "../srs/days";
 import { dayTotals } from "./record";
 import type { Progress } from "./schema";
 
-const studied = (progress: Progress, day: LocalDate): boolean => {
+/** At least one card answered that day, on some device. */
+export const studied = (progress: Progress, day: LocalDate): boolean => {
   const totals = dayTotals(progress, day);
   return totals.reviews + totals.new > 0;
 };

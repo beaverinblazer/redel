@@ -1,127 +1,163 @@
-/* Today: the home, the session around the card, the summary. */
-.today {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+/* Learn: the day before a session, and the row over a session's cards. */
+.today:focus {
+  outline: none;
 }
 
-.today h1 {
-  margin: 0;
+.today .page-head {
+  margin-bottom: -10px;
 }
 
-.today-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+/* A phone has it on Progress. */
+.today .today-course {
+  display: none;
 }
 
-.today-head h1 {
-  margin: 0;
+@media (min-width: 64rem) {
+  .today .today-course {
+    display: grid;
+  }
 }
 
-.today-links {
-  display: flex;
-  gap: var(--space-1);
-}
-
-.today-settings {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--touch);
-  padding: 0 var(--space-2);
-  color: var(--accent);
-}
-
-.today-streak,
-.today-plan {
-  margin: 0;
-}
-
-.today-streak strong {
-  font-size: var(--text-big);
-}
-
-.today-done h2 {
-  margin: 0;
-  font-size: 0.9rem;
-  color: var(--muted);
-}
-
-.today-counts {
+.week {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  gap: var(--space-2) 0;
   margin: 0;
   padding: 0;
   list-style: none;
-  color: var(--muted);
 }
 
-.today-counts strong {
-  color: var(--text);
-  font-size: 1.25rem;
-}
-
-.today-progress {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
-.today-actions {
+.day {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-/* The offer to read the latest finished story as one text. */
-.today-story {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0;
-}
-
-.today-story-title {
-  color: var(--muted);
-}
-
-.today-held,
-.today-waiting {
-  margin: 0;
-  color: var(--muted);
-}
-
-/* The one-time offer of more new sentences a day. */
-.today-offer {
-  display: flex;
+  flex: 1 0 2.5rem;
   flex-direction: column;
-  gap: var(--space-2);
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: var(--text-tiny);
 }
 
-.today-offer p {
+.day-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+}
+
+.day-mark .icon {
+  stroke-width: 2.4;
+}
+
+/* A day not studied is a small dot. */
+.day--missed .day-mark {
+  border: 0.75rem solid var(--bg);
+  background: var(--line);
+}
+
+.day--ahead .day-mark {
+  border: 2px dashed var(--line);
+}
+
+.day--today {
+  color: var(--text);
+  font-weight: var(--strong);
+}
+
+.day--today .day-mark {
+  border: 2px solid var(--accent);
+}
+
+.day--studied .day-mark {
+  border: 0;
+  background: var(--highlight);
+  color: var(--highlight-text);
+}
+
+/* The offers: more new sentences a day, the install, the backup. */
+.offer {
+  display: grid;
+  gap: 12px;
+}
+
+.offer p {
   margin: 0;
 }
 
-.today-offer-buttons {
-  display: flex;
-  flex-wrap: wrap;
+/* How far the offline download is. */
+.offline {
+  display: grid;
   gap: var(--space-2);
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-small);
 }
 
-/* The top row: Card N of M, and Undo for a moment after a grade. Its height stays when Undo goes. */
-.today-top {
+.session {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+/* The way out, the bar, Undo and the count. */
+.session-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
+  gap: 12px;
   min-height: var(--touch);
+  margin-bottom: var(--space-2);
+}
+
+.session-head .icon-button {
+  margin-inline-start: -10px;
+}
+
+.session-head .track {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.session-count {
+  flex: none;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+.session-head--over {
+  justify-content: flex-end;
+  margin-bottom: -14px;
 }
 
 .undo {
-  display: inline-flex;
+  display: flex;
+  flex: none;
   align-items: center;
   gap: var(--space-2);
   color: var(--muted);
+  font-size: var(--text-small);
+}
+
+/* Not there, not even its gap, yet still in the page for a screen reader to listen to. */
+.undo:empty {
+  margin-inline-start: -12px;
+}
+
+/* A narrow screen or large letters: Undo has a line of its own, kept free while it is away. */
+@media (max-width: 20em) {
+  .session-head {
+    flex-wrap: wrap;
+  }
+
+  .undo {
+    flex: 1 0 100%;
+    justify-content: flex-end;
+    order: 1;
+    min-height: 3.5em;
+  }
+
+  .undo:empty {
+    margin: 0;
+  }
 }

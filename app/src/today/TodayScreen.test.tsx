@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/preact";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/preact";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { App } from "../App";
 import { loadProgress, saveProgress } from "../progress/store";
@@ -6,7 +6,7 @@ import { changeSetting, recordAnswer } from "../progress/record";
 import { mergeProgress } from "../progress/merge";
 import { emptyProgress } from "../progress/schema";
 import { REVIEW_CAP } from "../srs/rules";
-import { appStorage, fixtureCurriculum, ladderCurriculum } from "../testing";
+import { appStorage, cardCount, dayLine, fixtureCurriculum, ladderCurriculum } from "../testing";
 
 let storage = appStorage();
 let now = new Date(2027, 2, 1, 9, 0);
@@ -26,21 +26,73 @@ afterEach(() => {
   location.hash = "";
 });
 
-describe("Today, before a session", () => {
-  it("shows the streak, today's counts and Start", () => {
+/** The rows under "Your day": title, what is in them, minutes. */
+const dayRows = () =>
+  [...screen.getByRole("region", { name: "Your day" }).querySelectorAll("li")].map(
+    (li) => li.textContent,
+  );
+
+describe("Learn, before a session", () => {
+  it("shows the streak, the day and Start", () => {
     open(30);
-    expect(screen.getByText(/in a row/).textContent).toBe("0 days in a row");
-    expect(screen.getByRole("list", { name: "Done today" }).textContent).toBe("0 cards0 min");
-    expect(screen.getByRole("heading", { name: "Done today" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "0 days in a row" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Start" })).toBeTruthy();
-    expect(screen.getByText("10 new · about 5 min")).toBeTruthy();
+    expect(dayLine()).toBe("10 cards today, about 5 minutes");
+    expect(dayRows()).toEqual(["New sentences10 sentences5 min"]);
+  });
+
+  it("has one main thing: the blue card with the unit, the ladder and one button", () => {
+    render(<App storage={storage} clock={clock} content={ladderCurriculum()} />);
+    const cards = document.querySelectorAll<HTMLElement>(".hero");
+    expect(cards).toHaveLength(1);
+    const card = within(cards[0] ?? document.body);
+    expect(card.getByText("Unit 1, ladder 1 of 2")).toBeTruthy();
+    expect(card.getByRole("heading", { name: "Tere" })).toBeTruthy();
+    expect(card.getAllByRole("button").map((b) => b.textContent)).toEqual(["Start"]);
+    expect(document.querySelectorAll("main .button--primary")).toHaveLength(1);
+  });
+
+  it("the Estonian title on the card is read as Estonian", () => {
+    render(<App storage={storage} clock={clock} content={ladderCurriculum()} />);
+    expect(document.querySelector(".hero-title [lang=et]")?.textContent).toBe("Tere");
   });
 
   it("counts what was done earlier today, on any device", () => {
     saveProgress(storage, recordAnswer(emptyProgress(), "u01-l01-s01", "good", now, "desk"), now);
     open(30);
-    expect(screen.getByRole("list", { name: "Done today" }).textContent).toBe("1 card0 min");
-    expect(screen.getByText(/day in a row/).textContent).toBe("1 day in a row");
+    expect(screen.getByText("1 card done, 0 min")).toBeTruthy();
+    expect(dayLine()).toBe("1 of 10 done today, about 5 minutes left");
+    expect(dayRows()).toEqual(["New sentences9 sentences left5 min"]);
+    expect(screen.getByRole("heading", { name: "1 day in a row" })).toBeTruthy();
+  });
+
+  it("shows a part of the day that is finished as done, with a tick", () => {
+    const p = changeSetting(emptyProgress(), "newPerDay", 1, now);
+    saveProgress(storage, recordAnswer(p, "u01-l01-s01", "good", now, "phone"), now);
+    open(5);
+    expect(dayRows()).toEqual(["New sentences1 card doneDone"]);
+    expect(document.querySelectorAll(".tile--done")).toHaveLength(1);
+  });
+
+  it("marks the days studied, and says no more of the streak than its rule", () => {
+    const at = (day: number) => new Date(2027, 2, day, 9, 0);
+    now = at(10);
+    const p = [5, 8, 9].reduce(
+      (q, day, i) => recordAnswer(q, `u01-l01-s0${String(i + 1)}`, "good", at(day), "phone"),
+      emptyProgress(),
+    );
+    saveProgress(storage, p, now);
+    open(5);
+    const days = within(screen.getByRole("list", { name: "The last days" }));
+    expect(days.getAllByRole("listitem").map((li) => li.textContent)).toEqual([
+      "Fri, studied",
+      "Mon, studied",
+      "Tue, studied",
+      "Today",
+    ]);
+    expect(screen.getByRole("heading", { name: "2 days in a row" })).toBeTruthy();
+    expect(screen.getByText("One card a day keeps it going")).toBeTruthy();
+    expect(screen.queryByText(/break is fine/)).toBeNull();
   });
 
   it("says there are no sentences when there is no content, and offers no Start", () => {
@@ -73,16 +125,16 @@ describe("a session", () => {
   it("shows the cards one by one, saves each answer, and ends with a summary", () => {
     open(2);
     fireEvent.click(screen.getByRole("button", { name: "Start" }));
-    expect(screen.getByText("Card 1 of 2")).toBeTruthy();
+    expect(cardCount()).toBe("Card 1 of 2");
     fireEvent.click(screen.getByRole("button", { name: /Good/ }));
-    expect(screen.getByText("Card 2 of 2")).toBeTruthy();
+    expect(cardCount()).toBe("Card 2 of 2");
     expect(Object.keys(stored().schedules)).toEqual(["u01-l01-s01"]);
     fireEvent.click(screen.getByRole("button", { name: /Easy/ }));
     expect(screen.getByRole("heading", { name: "Done for now" })).toBeTruthy();
     expect(screen.getByRole("list", { name: "This session" }).textContent).toBe(
       "0 reviews2 new0 min",
     );
-    expect(screen.getByText(/day in a row/).textContent).toBe("1 day in a row");
+    expect(screen.getByRole("heading", { name: "1 day in a row" })).toBeTruthy();
     expect(Object.keys(stored().schedules)).toHaveLength(2);
   });
 
@@ -90,7 +142,7 @@ describe("a session", () => {
     open(1);
     fireEvent.click(screen.getByRole("button", { name: "Start" }));
     fireEvent.click(screen.getByRole("button", { name: /Again/ }));
-    expect(screen.getByText("Card 2 of 2")).toBeTruthy();
+    expect(cardCount()).toBe("Card 2 of 2");
     fireEvent.click(screen.getByRole("button", { name: /Good/ }));
     expect(screen.getByText(/1 answer was Again/)).toBeTruthy();
     expect(screen.getByRole("list", { name: "This session" }).textContent).toBe(
@@ -115,7 +167,8 @@ describe("a session", () => {
     p = recordAnswer(p, "u01-l01-s02", "good", new Date(2027, 1, 25, 9, 0), "phone");
     saveProgress(storage, p, earlier);
     open(5);
-    expect(screen.getByText("2 to review, 1 new · about 2 min")).toBeTruthy();
+    expect(dayLine()).toBe("3 cards today, about 2 minutes");
+    expect(dayRows()).toEqual(["Reviews2 sentences1 min", "New sentences1 sentence1 min"]);
     fireEvent.click(screen.getByRole("button", { name: "Start" }));
     const answered: string[] = [];
     for (let i = 0; i < 3; i++) {
@@ -185,7 +238,7 @@ describe("the exam task", () => {
   it("is not offered, whatever the exam date", () => {
     saveProgress(storage, changeSetting(emptyProgress(), "examDate", "2027-07-20", now), now);
     open(1);
-    expect(screen.getByText("1 new · about 1 min")).toBeTruthy();
+    expect(dayLine()).toBe("1 card today, about 1 minute");
     fireEvent.click(screen.getByRole("button", { name: "Start" }));
     fireEvent.click(screen.getByRole("button", { name: /Good/ }));
     expect(screen.getByRole("heading", { name: "Done for now" })).toBeTruthy();
@@ -304,17 +357,17 @@ describe("the daily load", () => {
     };
     saveProgress(storage, p, now);
     open(30);
-    expect(screen.getByText("10 new · about 10 min")).toBeTruthy();
+    expect(dayLine()).toBe("10 cards today, about 10 minutes");
   });
 
   it(`takes at most ${String(REVIEW_CAP)} reviews and holds new sentences back, saying so`, () => {
     const content = fixtureCurriculum(REVIEW_CAP + 5);
     saveProgress(storage, dueToday(content, REVIEW_CAP + 1), now);
     openWith(content);
-    expect(screen.getByText(/^100 to review · about/)).toBeTruthy();
-    expect(screen.getByText("New sentences wait until the reviews are under 100.")).toBeTruthy();
+    expect(dayLine()).toMatch(/^100 cards today, about/);
+    expect(dayRows().at(-1)).toBe("New sentencesThey wait until the reviews are under 100");
     fireEvent.click(screen.getByRole("button", { name: "Start" }));
-    expect(screen.getByText("Card 1 of 100")).toBeTruthy();
+    expect(cardCount()).toBe("Card 1 of 100");
   });
 
   it("says at the end how many reviews are still waiting", () => {
@@ -341,7 +394,7 @@ describe("the daily load", () => {
     open(10);
     expect(screen.getByRole("status").textContent).toContain("today's new sentences are done");
     fireEvent.click(screen.getByRole("button", { name: "Learn 5 more" }));
-    expect(screen.getByText("Card 1 of 5")).toBeTruthy();
+    expect(cardCount()).toBe("Card 1 of 5");
     expect(stored().settings.newPerDay.value).toBe(1);
   });
 

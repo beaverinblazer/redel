@@ -120,6 +120,7 @@ kbd {
 
 /* Back, at the top of every screen outside the tabs. */
 .back-link {
+  margin-bottom: -10px;
   display: inline-flex;
   align-items: center;
   align-self: flex-start;
