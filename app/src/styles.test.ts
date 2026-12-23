@@ -150,6 +150,10 @@ describe("large letters and small screens", () => {
     expect(ruleOf(card, ".sounds")).toContain("auto-fit");
   });
 
+  it("the three grades share their row equally, whatever their words", () => {
+    expect(ruleOf(readCss("card/card.css"), ".grade")).toMatch(/display: flex;\s*flex: 1 1 6rem/);
+  });
+
   it("Undo's line on a narrow screen is kept free while Undo is away", () => {
     const narrow = readCss("today/today.css").split("@media (max-width: 20em) {")[1] ?? "";
     expect(ruleOf(narrow, ".undo")).toMatch(/flex: 1 0 100%;[^}]*min-height: 3\.5em/);
