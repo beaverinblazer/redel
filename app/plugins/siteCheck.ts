@@ -46,6 +46,10 @@ export function siteProblems(site: string, privateDirs: readonly string[]): stri
   for (const file of ["index.html", "sw.js", "_headers", "robots.txt", "404.html"])
     if (!files.includes(file)) problems.push(`missing: ${file}`);
 
+  // Help and every report name the version, and the number must be the right one.
+  if (!/<meta name="version" content="\d+ · \d{1,2} \w+ \d{4}"/.test(read("index.html")))
+    problems.push("index.html has no version: build from a whole git history");
+
   const rules = headerRules(read("_headers"));
   for (const [path, header] of Object.entries(HEADERS))
     if (rules.get(path)?.join("\n") !== header) problems.push(`_headers: ${path} needs ${header}`);

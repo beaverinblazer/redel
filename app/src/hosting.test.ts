@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { hosting, HOSTING_DIR } from "../plugins/hosting";
 import { MAX_BYTES, siteProblems } from "../plugins/siteCheck";
+import { versionTag } from "../plugins/version";
 
 let root = "";
 const site = () => join(root, "dist");
@@ -21,7 +22,7 @@ const edit = (file: string, from: string, to: string) => {
 
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), "redel-site-"));
-  put("dist/index.html", "page");
+  put("dist/index.html", versionTag("412 · 23 December 2026"));
   put("dist/sw.js", "worker");
   put("dist/assets/index-AbC_12-x.js", "app");
   put("docs/exam.md", "the exam");
@@ -89,6 +90,14 @@ describe("what may be published", () => {
       "private file: note.txt",
     ]);
   });
+
+  it.each(["dev", "without a number", "without a number · 23 December 2026"])(
+    "a page whose version is '%s' is refused",
+    (name) => {
+      put("dist/index.html", versionTag(name));
+      expect(problems()).toEqual(["index.html has no version: build from a whole git history"]);
+    },
+  );
 
   it("no file is over the host's size limit", () => {
     put("dist/big.bin", Buffer.alloc(MAX_BYTES + 1));
