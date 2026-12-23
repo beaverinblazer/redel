@@ -27,6 +27,7 @@ import { PatternsScreen } from "./patterns/PatternsScreen";
 import { ProgressScreen } from "./progress-view/ProgressScreen";
 import { UnitScreen } from "./progress-view/UnitScreen";
 import {
+  BACKUP_HASH,
   SCREENS,
   helpPageFromHash,
   patternIdFromHash,
@@ -231,6 +232,7 @@ function Screens({
             storage={storage}
             save={save}
             back={back}
+            atBackup={hash === BACKUP_HASH}
           />
         )}
         {helpPage === "sounds" && <SoundsPage back={back} />}

@@ -162,19 +162,19 @@ describe("Grammar at a glance", () => {
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Grammar at a glance");
     const units = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
     expect(units).toEqual(["Unit 1 · Mina ja minu pere", "Unit 2 · Kodu ja kodukoht"]);
-    const links = screen.getAllByRole("link").filter((a) => a.classList.contains("plink"));
+    const links = screen.getAllByRole("link").filter((a) => a.classList.contains("row"));
     expect(links.map((a) => a.getAttribute("href"))).toEqual([
       "#/patterns/case-where",
       "#/patterns/present",
       "#/patterns/existential",
       "#/patterns/plural",
     ]);
-    expect(links.at(2)?.textContent).toBe("Title existential · recognise onlyRule of existential.");
+    expect(links.at(2)?.textContent).toBe("Title existentialRecognise only. Rule of existential.");
   });
 
   it("is linked from Patterns and from Help, and keeps Patterns lit in the navigation", () => {
     open("#/patterns");
-    expect(screen.getByRole("link", { name: "Grammar at a glance →" }).getAttribute("href")).toBe(
+    expect(screen.getByRole("link", { name: "Grammar at a glance" }).getAttribute("href")).toBe(
       "#/grammar",
     );
     cleanup();

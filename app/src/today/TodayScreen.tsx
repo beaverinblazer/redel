@@ -1,35 +1,25 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { CARD_HASH } from "../back";
 import { isTyping, SentenceCard } from "../card/SentenceCard";
 import type { Curriculum } from "../content/load";
-import { cardPlace, storyToOffer, type LadderInfo, type Place } from "../content/outline";
+import { cardPlace, type Place } from "../content/outline";
 import { unitOf } from "../content/source";
-import { LOAD_FAILED, type ContentHandle } from "../content/useContent";
+import type { ContentHandle } from "../content/useContent";
 import { PatternPanel } from "../patterns/PatternPanel";
-import {
-  changeSetting,
-  dayTotals,
-  flagSentence,
-  recordAnswer,
-  recordTime,
-} from "../progress/record";
+import { flagSentence, recordAnswer, recordTime } from "../progress/record";
 import type { Progress } from "../progress/schema";
 import type { KeyValueStorage } from "../progress/store";
-import { streak } from "../progress/streak";
 import { localDate, type LocalDate } from "../srs/days";
 import { isFirstDay, type Grade } from "../srs/schedule";
-import { LEARN_MORE, REVIEW_CAP, SUGGESTED_NEW_PER_DAY, SUGGEST_FROM_UNIT } from "../srs/rules";
 import { afterAnswer, type Card } from "../srs/today";
 import type { Clock, ProgressHandle } from "../useProgress";
-import {
-  buildSession,
-  learnMoreSession,
-  offerMoreNew,
-  tomorrowCards,
-  type EmptyReason,
-  type Session,
-} from "./session";
+import { Home } from "./Home";
+import { buildSession, learnMoreSession, tomorrowCards } from "./session";
+import { SessionHead, UndoPlace } from "./SessionHead";
 import { loadSession, saveSession, type StoredSession, type Tally } from "./stored-session";
+import { offerFor } from "./StoryOffer";
+import { Summary } from "./Summary";
 import { snapshotBefore, undoGrade, type GradeSnapshot } from "./undo";
 import "./today.css";
 
@@ -84,19 +74,8 @@ interface Undo {
   answer: Grade;
 }
 
-const EMPTY_TEXT: Record<EmptyReason, string> = {
-  "no-content": "There are no sentences yet.",
-  "all-introduced": "Nothing is due, and you have met every sentence. Come back tomorrow.",
-  "limit-reached": "Nothing is due, and today's new sentences are done. Come back tomorrow.",
-};
-
 const GRADE_NAME: Record<Grade, string> = { again: "Again", good: "Good", easy: "Easy" };
 
-/** When "Not now" is saved: counts as a change, but loses to any real one. */
-const NOT_NOW_AT = new Date(1);
-
-const minutes = (seconds: number) => Math.round(seconds / 60);
-const plural = (count: number, word: string) => (count === 1 ? word : `${word}s`);
 const unitsOf = (cards: readonly Card[]) => [...new Set(cards.map((c) => unitOf(c.sentenceId)))];
 
 /** True for the keys that undo: U, or Ctrl/Cmd+Z where a field has nothing of its own to undo. */
@@ -110,13 +89,14 @@ export function isUndoKey(event: KeyboardEvent): boolean {
   return !isTyping(target) || (target instanceof HTMLInputElement && target.value === "");
 }
 
-/** Today: the streak and counts, Start or Continue, then the session's cards, the summary. */
+/** Learn: the day with Start or Continue, then the session's cards, then the summary. */
 export function TodayScreen(props: TodayScreenProps) {
   const { progress, curriculum, need, clock, device, storage, change, restore } = props;
   const [run, setRun] = useState<Run>({ step: "home" });
   const [undo, setUndo] = useState<Undo | undefined>(undefined);
   const [pattern, setPattern] = useState<string | undefined>(undefined);
   const cardsRef = useRef<HTMLDivElement>(null);
+  const homeRef = useRef<HTMLDivElement>(null);
   const { onSession } = props;
   const inSession = run.step !== "home";
   useLayoutEffect(() => {
@@ -232,49 +212,71 @@ export function TodayScreen(props: TodayScreenProps) {
     };
   }, [undo]);
 
-  // At the top, where the page goes after a grade, never over the card's buttons; its row keeps
-  // its height, so nothing moves when Undo goes.
-  const top = (label?: ComponentChildren) => (
-    <div class="today-top">
-      <p class="today-progress" aria-live="polite">
-        {label}
-      </p>
-      {undo && (
-        <span class="undo" role="status">
-          {GRADE_NAME[undo.answer]}.{" "}
-          <button type="button" class="button" onClick={undoLast}>
-            Undo <kbd>u</kbd>
-          </button>
-        </span>
-      )}
-    </div>
+  // Coming back from a session, a keyboard and a screen reader start at Learn's top.
+  const wasInSessionRef = useRef(false);
+  useEffect(() => {
+    if (wasInSessionRef.current && !inSession) {
+      homeRef.current?.focus({ preventScroll: true });
+      scrollTo(0, 0);
+    }
+    wasInSessionRef.current = inSession;
+  }, [inSession]);
+
+  /** The session stays stored as it is: Learn shows Continue. */
+  const leave = () => {
+    setUndo(undefined);
+    setPattern(undefined);
+    setRun({ step: "home" });
+    // Otherwise a reload, or a later Back, would open the card again.
+    if (location.hash === CARD_HASH) location.replace("#/today");
+  };
+
+  const undoOffer = undo && (
+    <>
+      {GRADE_NAME[undo.answer]}.{" "}
+      <button type="button" class="button" onClick={undoLast}>
+        Undo <kbd>u</kbd>
+      </button>
+    </>
   );
 
   if (run.step === "home") {
+    const session = buildSession(progress, curriculum.order, clock());
     return (
-      <Home
-        {...props}
-        live={loadSession(storage, localDate(clock()))}
-        onContinue={resume}
-        onStart={() => {
-          start(buildSession(progress, curriculum.order, clock()).cards);
-        }}
-        onLearnMore={() => {
-          start(learnMoreSession(progress, curriculum.order).cards);
-        }}
-        session={buildSession(progress, curriculum.order, clock())}
-      />
+      <div class="today wide parts-of-screen" ref={homeRef} tabIndex={-1}>
+        <Home
+          progress={progress}
+          curriculum={curriculum}
+          clock={clock}
+          change={change}
+          loadFailed={props.loadFailed}
+          updating={props.updating === true}
+          aside={props.aside}
+          session={session}
+          live={loadSession(storage, localDate(clock()))}
+          onContinue={resume}
+          onStart={() => {
+            start(session.cards);
+          }}
+          onLearnMore={() => {
+            start(learnMoreSession(progress, curriculum.order).cards);
+          }}
+        />
+      </div>
     );
   }
 
   if (run.step === "summary") {
     return (
-      <div class="today">
-        {top()}
+      <div class="parts-of-screen">
+        <header class="session-head session-head--over">
+          <UndoPlace>{undoOffer}</UndoPlace>
+        </header>
         <Summary
+          progress={progress}
+          today={localDate(clock())}
           tally={run.tally}
           story={offerFor(progress, curriculum)}
-          streakDays={streak(progress, localDate(clock()))}
           tomorrow={tomorrowCards(progress, curriculum.order, clock())}
           waiting={buildSession(progress, curriculum.order, clock()).dueTotal}
           onDone={() => {
@@ -318,8 +320,10 @@ export function TodayScreen(props: TodayScreenProps) {
 
   return (
     <>
-      <div class="today" ref={cardsRef} inert={pattern !== undefined}>
-        {top(`Card ${String(done + 1)} of ${String(done + run.queue.length)}`)}
+      <div class="session" ref={cardsRef} inert={pattern !== undefined}>
+        <SessionHead onLeave={leave} done={done} total={done + run.queue.length}>
+          {undoOffer}
+        </SessionHead>
         <SentenceCard
           key={done}
           sentence={sentence}
@@ -347,16 +351,18 @@ export function TodayScreen(props: TodayScreenProps) {
           onFlag={(note) => {
             change((p) => flagSentence(p, card.sentenceId, note, clock()));
           }}
+          foot={
+            <button
+              type="button"
+              class="button button--quiet"
+              onClick={() => {
+                setRun({ step: "summary", tally: run.tally });
+              }}
+            >
+              End session
+            </button>
+          }
         />
-        <button
-          type="button"
-          class="button button--quiet"
-          onClick={() => {
-            setRun({ step: "summary", tally: run.tally });
-          }}
-        >
-          End session
-        </button>
       </div>
       {pattern !== undefined && (
         <PatternPanel
@@ -375,7 +381,7 @@ export function TodayScreen(props: TodayScreenProps) {
 function CardHeading({ place, isNew }: { place: Place; isNew: boolean }) {
   return (
     <>
-      <p class="card-place">{place.line}</p>
+      <p>{place.line}</p>
       {isNew && place.ladderStart !== undefined && (
         <h2 class="card-ladder" lang="et">
           <span class="card-ladder-label" lang="en">
@@ -385,220 +391,5 @@ function CardHeading({ place, isNew }: { place: Place; isNew: boolean }) {
         </h2>
       )}
     </>
-  );
-}
-
-/** The latest story whose sentences are all met, offered to be read and heard as one text. */
-function StoryOffer({ story }: { story: LadderInfo | undefined }) {
-  if (!story) return null;
-  return (
-    <p class="today-story">
-      <a class="button" href={`#/story/${story.id}`}>
-        Read and listen to the whole story
-      </a>
-      <span class="today-story-title">
-        Unit {story.unit}: <span lang="et">{story.title}</span>
-      </span>
-    </p>
-  );
-}
-
-const offerFor = (progress: Progress, curriculum: Curriculum) =>
-  storyToOffer(curriculum.order, curriculum.ladders, (id) => progress.schedules[id] !== undefined);
-
-function Home(
-  props: TodayScreenProps & {
-    onStart: () => void;
-    onLearnMore: () => void;
-    session: Session;
-    /** Today's unfinished session, if one was left. */
-    live: StoredSession | undefined;
-    onContinue: (session: StoredSession) => void;
-  },
-) {
-  const { progress, curriculum, clock, change, session, live, onStart, onLearnMore } = props;
-  const today = localDate(clock());
-  const totals = dayTotals(progress, today);
-  const days = streak(progress, today);
-  return (
-    <div class="today">
-      <header class="today-head">
-        <h1>Today</h1>
-        <div class="today-links">
-          <a class="today-settings" href="#/help">
-            Help
-          </a>
-          <a class="today-settings" href="#/settings">
-            Settings
-          </a>
-        </div>
-      </header>
-      <p class="today-streak">
-        <strong>{days}</strong> {plural(days, "day")} in a row
-      </p>
-      <section class="today-done">
-        <h2 id="today-done">Done today</h2>
-        <ul class="today-counts" aria-labelledby="today-done">
-          <li>
-            <strong>{totals.reviews + totals.new}</strong>{" "}
-            {plural(totals.reviews + totals.new, "card")}
-          </li>
-          <li>
-            <strong>{minutes(totals.seconds)}</strong> min
-          </li>
-        </ul>
-      </section>
-      {offerMoreNew(progress, curriculum.order) && (
-        <MoreNewOffer
-          onAnswer={(value, at) => {
-            change((p) => changeSetting(p, "newPerDay", value, at ?? clock()));
-          }}
-          current={progress.settings.newPerDay.value}
-        />
-      )}
-      {live ? (
-        <>
-          <button
-            type="button"
-            class="button button--primary button--big"
-            disabled={props.updating}
-            onClick={() => {
-              props.onContinue(live);
-            }}
-          >
-            {props.updating ? "Updating…" : `Continue · ${String(live.queue.length)} left`}
-          </button>
-          {props.loadFailed && (
-            <p class="notice" role="alert">
-              {LOAD_FAILED}
-            </p>
-          )}
-        </>
-      ) : session.empty ? (
-        <>
-          <p class="empty" role="status">
-            {EMPTY_TEXT[session.empty]}
-          </p>
-          {session.empty === "limit-reached" && (
-            <button type="button" class="button" disabled={props.updating} onClick={onLearnMore}>
-              Learn {LEARN_MORE} more
-            </button>
-          )}
-        </>
-      ) : (
-        <>
-          <p class="today-plan">{planText(session)}</p>
-          {session.newHeld && (
-            <p class="today-held">New sentences wait until the reviews are under {REVIEW_CAP}.</p>
-          )}
-          <button
-            type="button"
-            class="button button--primary button--big"
-            disabled={props.updating}
-            onClick={onStart}
-          >
-            {props.updating ? "Updating…" : "Start"}
-          </button>
-          {props.loadFailed && (
-            <p class="notice" role="alert">
-              {LOAD_FAILED}
-            </p>
-          )}
-        </>
-      )}
-      <StoryOffer story={offerFor(progress, curriculum)} />
-      {props.aside}
-    </div>
-  );
-}
-
-function planText(session: Session): string {
-  const parts: string[] = [];
-  if (session.due > 0) parts.push(`${String(session.due)} to review`);
-  if (session.fresh > 0) parts.push(`${String(session.fresh)} new`);
-  return `${parts.join(", ")} · about ${String(session.minutes)} min`;
-}
-
-/** Asked once, on reaching a later unit, by a learner who never changed the daily setting. */
-function MoreNewOffer(props: { current: number; onAnswer: (value: number, at?: Date) => void }) {
-  return (
-    <section class="today-offer" aria-label="New sentences per day">
-      <p>
-        You&apos;re in unit {SUGGEST_FROM_UNIT}: go to {SUGGESTED_NEW_PER_DAY} new a day?
-      </p>
-      <div class="today-offer-buttons">
-        <button
-          type="button"
-          class="button"
-          onClick={() => {
-            props.onAnswer(SUGGESTED_NEW_PER_DAY);
-          }}
-        >
-          Yes
-        </button>
-        <button
-          type="button"
-          class="button button--quiet"
-          onClick={() => {
-            // Kept as a change stamped just after the epoch: never asked again, yet any real
-            // choice made on another device wins the merge.
-            props.onAnswer(props.current, NOT_NOW_AT);
-          }}
-        >
-          Not now
-        </button>
-      </div>
-    </section>
-  );
-}
-
-function Summary(props: {
-  tally: Tally;
-  story: LadderInfo | undefined;
-  streakDays: number;
-  tomorrow: number;
-  waiting: number;
-  onDone: () => void;
-}) {
-  const { tally, story, streakDays, tomorrow, waiting, onDone } = props;
-  return (
-    <div class="today">
-      <h1>Done for now</h1>
-      <ul class="today-counts" aria-label="This session">
-        <li>
-          <strong>{tally.reviews}</strong> {plural(tally.reviews, "review")}
-        </li>
-        <li>
-          <strong>{tally.fresh}</strong> new
-        </li>
-        <li>
-          <strong>{minutes(tally.seconds)}</strong> min
-        </li>
-      </ul>
-      {tally.again > 0 && (
-        <p>
-          {tally.again} {tally.again === 1 ? "answer was" : "answers were"} Again: they come back
-          sooner.
-        </p>
-      )}
-      <p class="today-streak">
-        <strong>{streakDays}</strong> {plural(streakDays, "day")} in a row
-      </p>
-      {waiting > 0 && (
-        <p class="today-waiting">
-          {waiting} more waiting
-          {waiting > REVIEW_CAP && `: start again for the next ${String(REVIEW_CAP)}`}
-        </p>
-      )}
-      {tomorrow > 0 && (
-        <p>
-          Tomorrow: about {tomorrow} {plural(tomorrow, "card")}
-        </p>
-      )}
-      <button type="button" class="button button--primary" onClick={onDone}>
-        Back to Learn
-      </button>
-      <StoryOffer story={story} />
-    </div>
   );
 }

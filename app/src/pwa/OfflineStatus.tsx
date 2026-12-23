@@ -1,5 +1,6 @@
 import { useEffect, useState } from "preact/hooks";
 import type { KeyValueStorage } from "../progress/store";
+import { Meter } from "../look/Meter";
 import type { Download } from "./offers";
 
 /** Set once the learner has been told the course is saved. */
@@ -32,7 +33,7 @@ export function OfflineStatus(props: { download: Download | undefined; storage: 
   return (
     <div class="offline" role="group" aria-label="Offline download">
       <p>{text}</p>
-      <progress max={download.total} value={download.done} />
+      <Meter value={download.done} max={download.total} />
     </div>
   );
 }

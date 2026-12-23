@@ -18,21 +18,25 @@ Both come from the scheduler's own boxes (`app/src/srs/rules.ts`), so they move 
 
 ## The overview
 
-`#/progress`, in this order:
+`#/progress`, in this order (on a laptop, from the units on, in two columns):
 
+- **The ring**: sentences learned in the unit the learner is in, "38 of 100 learned in unit 1"; in the
+  whole course once every sentence is started.
+- **Words met** and **words known**: distinct word bases (the Vabamorf lemma, lower-cased) of the
+  started and of the strong sentences. Proper names are left out.
+- **Streak**: the one on Learn (`progress/streak.ts`).
+- **Patterns met**: patterns used by at least one sentence the learner has started (has a
+  schedule), of all patterns in `content/patterns.json`.
 - **Now**: "Now: Unit 1, ladder 3 of 10", the ladder of the first sentence in curriculum order not
   started, numbered among the unit's ladders. Gone once every sentence is started.
 - **Finish line**: "At 15 a day you reach the end of unit 12 around 3 November 2027." The day the
   last sentence is started, studying every day at the Settings number of new sentences, counting
   what is left of today's. At 0 a day it says there is no date; with nothing left, that every
   sentence is started.
-- **Streak**: the one on Today (`progress/streak.ts`).
-- **Patterns met**: patterns used by at least one sentence the learner has started (has a
-  schedule), of all patterns in `content/patterns.json`.
-- **Words met** and **words known**: distinct word bases (the Vabamorf lemma, lower-cased) of the
-  started and of the strong sentences. Proper names are left out.
-- **Sentences learned**, per unit: "Unit 1 · Mina ja minu pere", learned of the unit's total with a
-  bar, a link to the unit. A unit with no sentences in the content is not listed.
+- **Units**: "1. Mina ja minu pere", its sentences learned of the unit's total with a bar, a link to
+  the unit. The ones begun are bold; a whole one has a tick. A unit with no sentences in the
+  content is not listed.
+- **Keep a copy**: progress is only on this device; the row opens Settings at Backup.
 - **Minutes per week**: the last 8 rolling 7-day windows, the newest ending today, in whole
   minutes (study seconds of all devices added, then rounded). Rolling windows avoid a choice of
   week start; a day belongs to exactly one window.
@@ -43,7 +47,7 @@ Both come from the scheduler's own boxes (`app/src/srs/rules.ts`), so they move 
 
 `#/progress/u01`: the unit's ladders in order, numbered, with their titles and learned of total.
 The story ladder also links to its story page (`docs/today.md`) once every sentence of it is met,
-and until then says "Story: N of M sentences met". A story opened here goes back here. Back at
+and until then says "Story: N of M sentences met" beside a lock. A story opened here goes back here. Back at
 the top returns to Progress, or wherever the unit was opened from (`docs/today.md`).
 
-The screen is the bottom navigation's Progress tab. It is read only.
+The screen is the Progress tab. It is read only.

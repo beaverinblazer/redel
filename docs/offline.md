@@ -6,13 +6,13 @@ download), `app/plugins/` (the build's side).
 
 ## Installing
 
-- **Android and desktop Chrome or Edge**: Today shows an Install button, which opens the browser's
+- **Android and desktop Chrome or Edge**: Learn shows an Install button, which opens the browser's
   own prompt.
-- **iPhone and iPad**: the browser cannot be asked to install, so Today says the steps: Share, then
+- **iPhone and iPad**: the browser cannot be asked to install, so Learn says the steps: Share, then
   Add to Home Screen. The home-screen app may keep its own progress, apart from Safari's: install
   before starting.
 - On iPhone and iPad the first-run intro also opens with "Add Redel to your Home Screen first"
-  (`docs/help.md`), since the offer on Today sits below Start.
+  (`docs/help.md`), since the offer on Learn sits below Start.
 - Not now hides the offer for good (`redel.install-dismissed` in localStorage). It is never shown
   in the installed app or during a session.
 
@@ -24,7 +24,7 @@ test fails when they differ.
 
 The build makes a small index (the sentences' order, the patterns, and the unit and ladder
 titles) and one chunk per unit: its ladders and each sentence's new words, worked out once over
-the whole course (`app/plugins/content.ts`). Today's screen, its story offer included, needs only
+the whole course (`app/plugins/content.ts`). Learn, its story offer included, needs only
 the index; Start loads the day's units; a story loads its unit; Patterns and Progress load all of
 them.
 
@@ -62,7 +62,7 @@ build: `./redel dev` and the tests have none.
 (about 50 MB) follows in the background: the page asks on opening, on coming back to the screen and
 when the connection returns, and the worker fetches what it lacks, four files at once, a hundred a
 request, until none is left. What is stored is the record of how far it got, so closing the app or
-losing the connection only pauses it. Today shows a quiet line with the count meanwhile ("paused"
+losing the connection only pauses it. Learn shows a quiet line with the count and a bar meanwhile ("paused"
 when nothing arrived, "Not enough space" when the device cannot store more); once all is there it
 says "The whole course is saved for offline use" one time (`redel.offline-saved`). The
 download goes on during a session and on other screens. It never holds up study.

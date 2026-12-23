@@ -92,7 +92,7 @@ export const FeedbackRow = () =>
 
 /** The page under Help. */
 export const GiveFeedback = ({ back }: { back: Back }) => (
-  <div class="give-feedback">
+  <div class="parts-of-screen">
     <BackLink back={back} />
     <h1>Give feedback</h1>
     <LaterForm />

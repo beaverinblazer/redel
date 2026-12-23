@@ -4,7 +4,7 @@ import { App } from "../App";
 import { changeSetting, recordAnswer } from "../progress/record";
 import { emptyProgress } from "../progress/schema";
 import { loadProgress, saveProgress } from "../progress/store";
-import { fixtureCurriculum, appStorage } from "../testing";
+import { appStorage, dayLine, fixtureCurriculum } from "../testing";
 
 let storage = appStorage();
 const now = new Date(2027, 2, 1, 9, 0);
@@ -61,7 +61,26 @@ describe("Settings", () => {
     open();
     fireEvent.input(screen.getByLabelText("New sentences per day"), { target: { value: "3" } });
     fireEvent.click(screen.getByRole("link", { name: "Back to Learn" }));
-    expect(await screen.findByText("3 new · about 2 min")).toBeTruthy();
+    await screen.findByRole("button", { name: "Start" });
+    expect(dayLine()).toBe("3 cards today, about 2 minutes");
+  });
+});
+
+describe("Backup", () => {
+  it("is where Progress's Keep a copy leads, scrolled to", () => {
+    const seen: string[] = [];
+    Element.prototype.scrollIntoView = function () {
+      seen.push(this.id);
+    };
+    location.hash = "#/progress";
+    render(<App storage={storage} clock={() => now} content={fixtureCurriculum(5)} />);
+    const row = screen.getByRole("link", { name: "Keep a copy" });
+    expect(row.textContent).toContain("Your progress is only on this device");
+    cleanup();
+    location.hash = row.getAttribute("href") ?? "";
+    render(<App storage={storage} clock={() => now} content={fixtureCurriculum(5)} />);
+    const part = screen.getByRole("region", { name: "Backup" });
+    expect(seen).toEqual([part.id]);
   });
 });
 

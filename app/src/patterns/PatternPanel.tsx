@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "preact/hooks";
 import type { AudioPlayer } from "../card/audio";
 import type { Curriculum } from "../content/load";
+import { Icon } from "../look/Icon";
 import { PatternBody } from "./PatternsScreen";
 import "./patterns.css";
 
@@ -67,15 +68,16 @@ export function PatternPanel({ patternId, curriculum, onClose, player }: Pattern
       >
         <div class="panel-head">
           <h2 id="panel-title">{pattern?.title ?? "Pattern"}</h2>
-          <button ref={close} type="button" class="button" onClick={onClose}>
-            Close
+          <button ref={close} type="button" class="icon-button" onClick={onClose}>
+            <Icon name="close" label="Close" />
           </button>
         </div>
         {pattern ? (
           <>
             <PatternBody pattern={pattern} curriculum={curriculum} player={player} />
             <a class="back" href={`#/patterns/${patternId}`}>
-              Open the full pattern page →
+              Open the full pattern page
+              <Icon name="next" size={20} />
             </a>
           </>
         ) : (

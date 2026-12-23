@@ -18,30 +18,32 @@ export function InstallHint(props: { offer: InstallOffer | undefined; storage: K
   );
   if (!way || dismissed) return null;
   return (
-    <aside class="offer" aria-label="Install">
+    <aside class="surface offer" aria-label="Install">
       {way.kind === "ios" ? (
         <p>
           To use Redel like an app, and offline: tap Share, then Add to Home Screen. It may keep its
           own progress, so add it before you start learning.
         </p>
       ) : (
-        <>
-          <p>Install Redel to use it like an app, and offline.</p>
-          <button type="button" class="button button--primary" onClick={way.install}>
+        <p>Install Redel to use it like an app, and offline.</p>
+      )}
+      <div class="buttons">
+        {way.kind !== "ios" && (
+          <button type="button" class="button" onClick={way.install}>
             Install
           </button>
-        </>
-      )}
-      <button
-        type="button"
-        class="button button--quiet"
-        onClick={() => {
-          storage.setItem(INSTALL_DISMISSED_KEY, "1");
-          setDismissed(true);
-        }}
-      >
-        Not now
-      </button>
+        )}
+        <button
+          type="button"
+          class="button button--quiet"
+          onClick={() => {
+            storage.setItem(INSTALL_DISMISSED_KEY, "1");
+            setDismissed(true);
+          }}
+        >
+          Not now
+        </button>
+      </div>
     </aside>
   );
 }

@@ -48,8 +48,10 @@ const start = () => {
   fireEvent.click(screen.getByRole("button", { name: /^Start/ }));
 };
 const report = () => screen.queryByText("Report a problem")?.closest("details") ?? undefined;
-/** Opens the report on the screen and gives its form, which comes a moment later. */
+const flag = () => screen.getByRole("button", { name: /^Flag / });
+/** Opens the report on the screen, on a card with its flag, and gives its form, which comes a moment later. */
 async function openReport() {
+  if (document.querySelector(".card") && report()?.closest("[hidden]")) fireEvent.click(flag());
   const details = report();
   if (!details) throw new Error("there is no report");
   details.open = true;
@@ -172,18 +174,32 @@ describe("“Report a problem”", () => {
   it("stands with the flag, which stays on the device, and each says which it is", async () => {
     const storage = open("#/today");
     start();
-    screen.getByText("A flag stays on this device. A report is sent to us.");
-    fireEvent.click(screen.getByRole("button", { name: "Flag this sentence" }));
-    expect(document.querySelector(".card-flag")?.contains(report() ?? null)).toBe(true);
+    const folded = () => report()?.closest("[hidden]") !== null;
+    expect(folded()).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Flag or report this sentence" }));
+    expect(folded()).toBe(false);
     screen.getByText("A flag stays on this device and is sent nowhere.");
+    screen.getByText("A report is sent to us, and anybody can read it.");
     fireEvent.click(screen.getByRole("button", { name: "Save flag" }));
     screen.getByText("Flagged. It is kept on this device for a later fix.");
     await waitFor(() => {
       expect([...storage.items.values()].join()).toContain('"flags":[{"sentenceId":"u01-l01-s01"');
     });
     expect(send).not.toHaveBeenCalled();
+    // A flag that was saved does not take the report away.
+    expect(folded()).toBe(false);
     const form = await openReport();
     form.getByText(/^Anybody can read your message/);
+  });
+
+  it("keeps its words when the flag is closed and opened again", async () => {
+    showCard("read");
+    write(await openReport(), "Half written");
+    fireEvent.click(flag());
+    expect(report()?.closest("[hidden]")).not.toBeNull();
+    fireEvent.click(flag());
+    const form = within(report() ?? document.body);
+    expect(form.getByRole<HTMLTextAreaElement>("textbox").value).toBe("Half written");
   });
 });
 
@@ -221,7 +237,7 @@ describe("Help", () => {
   it("ends with the version", () => {
     document.head.innerHTML = '<meta name="version" content="412 · 23 December 2026" />';
     open("#/help");
-    expect(document.querySelector(".help")?.lastElementChild?.textContent).toBe(
+    expect(document.querySelector(".parts-of-screen")?.lastElementChild?.textContent).toBe(
       "Version 412 · 23 December 2026",
     );
   });
@@ -276,7 +292,7 @@ describe("switched off", () => {
 
   it("no screen says anything about feedback or a coffee", async () => {
     const saysNothing = () => {
-      expect(document.body.textContent).not.toMatch(/feedback|report|bugdrop|coffee/i);
+      expect(document.body.innerHTML).not.toMatch(/feedback|report|bugdrop|coffee/i);
     };
     open("#/help", off);
     saysNothing();

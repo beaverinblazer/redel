@@ -112,3 +112,10 @@ export function ladderCurriculum(): Curriculum {
   };
   return buildCurriculum(undefined, [steps, story], [unit]);
 }
+
+/** What the top of a session says, "Card 2 of 3"; undefined outside one. */
+export const cardCount = (): string | undefined =>
+  document.querySelector(".session-count")?.textContent;
+
+/** The words under the day's bar on Learn, "24 cards today, about 9 minutes". */
+export const dayLine = (): string | undefined => document.querySelector(".hero-far p")?.textContent;

@@ -6,7 +6,7 @@ import { buildCurriculum } from "../content/load";
 import { emptyProgress } from "../progress/schema";
 import { loadProgress, saveProgress } from "../progress/store";
 import { LISTEN_FROM_BOX } from "../srs/rules";
-import { appStorage } from "../testing";
+import { appStorage, cardCount, dayLine } from "../testing";
 import { UNDO_SECONDS } from "./TodayScreen";
 
 /** Three sentences with sound, each with a note on the pattern "To be". */
@@ -82,11 +82,11 @@ describe("a pattern opened from a card", () => {
     fireEvent.click(link);
     const panel = screen.getByRole("dialog", { name: "To be" });
     expect(panel.textContent).toContain("olen, oled");
-    expect(screen.getByText("Card 1 of 3")).toBeTruthy();
+    expect(cardCount()).toBe("Card 1 of 3");
     expect(location.hash).toBe("");
     fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(screen.getByText("Card 1 of 3")).toBeTruthy();
+    expect(cardCount()).toBe("Card 1 of 3");
     expect(screen.getByRole("article", { name: "Read card" })).toBeTruthy();
     expect(plays).toHaveBeenCalledTimes(1);
     expect(document.activeElement).toBe(link);
@@ -112,9 +112,9 @@ describe("a pattern opened from a card", () => {
     expect(stored().schedules).toEqual({});
     fireEvent.click(button("Close"));
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(screen.getByText("Card 1 of 3")).toBeTruthy();
+    expect(cardCount()).toBe("Card 1 of 3");
     fireEvent.keyDown(window, { key: "2" });
-    expect(screen.getByText("Card 2 of 3")).toBeTruthy();
+    expect(cardCount()).toBe("Card 2 of 3");
   });
 
   it("links to the full pattern page, whose Back returns to the same card without replaying it", async () => {
@@ -127,7 +127,7 @@ describe("a pattern opened from a card", () => {
     const back = screen.getByRole("link", { name: "Back to Card" });
     expect(back.getAttribute("href")).toBe(CARD_HASH);
     await go(CARD_HASH);
-    expect(screen.getByText("Card 1 of 3")).toBeTruthy();
+    expect(cardCount()).toBe("Card 1 of 3");
     expect(plays).toHaveBeenCalledTimes(1);
     expect(button(/Replay/)).toBeTruthy();
   });
@@ -141,10 +141,11 @@ describe("a session left before it is finished", () => {
     await go("#/progress");
     await go("#/today");
     expect(screen.queryByRole("button", { name: "Start" })).toBeNull();
+    expect(dayLine()).toBe("1 of 3 done today, about 1 minute left");
     await act(() => {
-      fireEvent.click(button("Continue · 2 left"));
+      fireEvent.click(button("Continue"));
     });
-    expect(screen.getByText("Card 2 of 3")).toBeTruthy();
+    expect(cardCount()).toBe("Card 2 of 3");
     expect(plays).toHaveBeenCalledTimes(2);
     fireEvent.click(button(/Replay/));
     expect(plays).toHaveBeenCalledTimes(3);
@@ -156,10 +157,11 @@ describe("a session left before it is finished", () => {
     cleanup();
     open();
     expect(screen.queryByRole("button", { name: "Start" })).toBeNull();
+    expect(dayLine()).toBe("1 of 3 done today, about 1 minute left");
     await act(() => {
-      fireEvent.click(button("Continue · 2 left"));
+      fireEvent.click(button("Continue"));
     });
-    expect(screen.getByText("Card 2 of 3")).toBeTruthy();
+    expect(cardCount()).toBe("Card 2 of 3");
   });
 
   it("keeps the card's state: a Listen card's text stays shown", async () => {
@@ -232,15 +234,58 @@ describe("a session and the rest of the app", () => {
   });
 });
 
+describe("the top of a session", () => {
+  it("stands in place of the tabs, with the way out, the bar and the count", async () => {
+    await start();
+    expect(screen.queryByRole("navigation", { name: "Main" })).toBeNull();
+    const top = document.querySelector(".session-head");
+    expect(top?.querySelectorAll(".track")).toHaveLength(1);
+    expect(top?.textContent).toBe("Card 1 of 3");
+    expect(top?.contains(button("Leave the session for now"))).toBe(true);
+  });
+
+  it("the cross leaves to Learn, from its top, and the session waits under Continue", async () => {
+    await start();
+    fireEvent.click(button(/Good/));
+    fireEvent.click(button("Leave the session for now"));
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Learn");
+    expect(document.activeElement).toBe(document.querySelector(".today"));
+    expect(screen.queryByRole("button", { name: /Undo/ })).toBeNull();
+    await act(() => {
+      fireEvent.click(button("Continue"));
+    });
+    expect(cardCount()).toBe("Card 2 of 3");
+  });
+
+  it("the cross also leaves a card opened by its address, which then shows Learn", async () => {
+    await start();
+    cleanup();
+    location.hash = CARD_HASH;
+    open();
+    fireEvent.click(button("Leave the session for now"));
+    expect(location.hash).toBe("#/today");
+    expect(button("Continue")).toBeTruthy();
+  });
+
+  it("keeps a place for Undo, so that nothing under a finger moves when it comes or goes", async () => {
+    await start();
+    const place = document.querySelector(".session-head .undo");
+    expect(place?.childElementCount).toBe(0);
+    fireEvent.click(button(/Good/));
+    expect(document.querySelector(".session-head .undo")).toBe(place);
+    expect(place?.contains(button(/Undo/))).toBe(true);
+  });
+});
+
 describe("each new card", () => {
   it("starts at the top with the focus on it, and says which card of how many", async () => {
     await start();
-    expect(screen.getByText("Card 1 of 3")).toBeTruthy();
+    expect(cardCount()).toBe("Card 1 of 3");
     scrolls.mockClear();
     fireEvent.click(button(/Easy/));
     expect(scrolls).toHaveBeenCalledWith(0, 0);
     expect(document.activeElement).toBe(screen.getByRole("article", { name: "Read card" }));
-    expect(screen.getByText("Card 2 of 3")).toBeTruthy();
+    expect(cardCount()).toBe("Card 2 of 3");
   });
 });
 
@@ -253,7 +298,7 @@ describe("Undo", () => {
     expect(stored()).not.toEqual(before);
     fireEvent.click(button(/Undo/));
     expect(stored()).toEqual(before);
-    expect(screen.getByText("Card 2 of 3")).toBeTruthy();
+    expect(cardCount()).toBe("Card 2 of 3");
     expect(screen.queryByRole("button", { name: /Undo/ })).toBeNull();
   });
 
@@ -270,7 +315,7 @@ describe("Undo", () => {
     await start();
     fireEvent.click(button(/Good/));
     const undo = button(/Undo/);
-    const row = undo.closest(".today-top");
+    const row = undo.closest(".session-head");
     expect(row?.textContent).toContain("Card 2 of 3");
     const card = screen.getByRole("article", { name: "Read card" });
     expect(
@@ -284,7 +329,7 @@ describe("Undo", () => {
     fireEvent.click(screen.getByRole("link", { name: /New pattern: To be/ }));
     fireEvent.keyDown(window, { key: "u" });
     expect(screen.getByRole("dialog")).toBeTruthy();
-    expect(screen.getByText("Card 2 of 3")).toBeTruthy();
+    expect(cardCount()).toBe("Card 2 of 3");
     expect(Object.keys(stored().schedules)).toEqual(["u01-l01-s01"]);
   });
 
@@ -306,9 +351,9 @@ describe("Undo", () => {
     await start();
     for (const keys of [{ key: "u" }, { key: "z", ctrlKey: true }, { key: "z", metaKey: true }]) {
       fireEvent.click(button(/Good/));
-      expect(screen.getByText("Card 2 of 3")).toBeTruthy();
+      expect(cardCount()).toBe("Card 2 of 3");
       fireEvent.keyDown(window, keys);
-      expect(screen.getByText("Card 1 of 3")).toBeTruthy();
+      expect(cardCount()).toBe("Card 1 of 3");
       expect(stored().schedules).toEqual({});
     }
   });
@@ -320,7 +365,7 @@ describe("Undo", () => {
     fireEvent.click(button(/Good/));
     expect(screen.getByRole("heading", { name: "Done for now" })).toBeTruthy();
     fireEvent.click(button(/Undo/));
-    expect(screen.getByText("Card 3 of 3")).toBeTruthy();
+    expect(cardCount()).toBe("Card 3 of 3");
     expect(Object.keys(stored().schedules)).toHaveLength(2);
   });
 });

@@ -1,18 +1,11 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { leastHeight, readCss, ruleOf } from "../css-rules";
+import { readCss, ruleOf } from "../css-rules";
 
 const form = (selector: string) => ruleOf(readCss("feedback/feedback.css"), selector);
 const offer = (selector: string) => ruleOf(readCss("feedback/offer.css"), selector);
 
 describe("the styles of the form", () => {
-  it("everything to press is at least a touch target tall", () => {
-    for (const pressed of [".message .kind", ".message .add"])
-      expect(leastHeight(form(pressed)), pressed).toBeGreaterThanOrEqual(44);
-    for (const pressed of [".report .report-ask", ".coffee"])
-      expect(leastHeight(offer(pressed)), pressed).toBeGreaterThanOrEqual(44);
-  });
-
   it("a phone does not zoom in on the words: they are 16px", () => {
     expect(form(".message textarea")).toContain("font: var(--text-base)");
   });

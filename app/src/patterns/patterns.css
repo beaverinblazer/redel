@@ -1,85 +1,60 @@
+/* Patterns: the search, a pattern's page, its sentences, and the panel over the card. */
 .search {
-  margin-bottom: var(--space-3);
+  display: grid;
+  gap: var(--space-1);
+  max-width: var(--measure);
 }
 
 .search label {
-  display: block;
-  margin-bottom: var(--space-1);
   font-weight: 600;
 }
 
 .search input {
   width: 100%;
-  min-height: var(--touch);
-  padding: 0 var(--space-3);
-  font: inherit;
-  color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--line);
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--edge);
   border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
 }
 
-.search input:focus-visible,
-.plink:focus-visible,
-.back:focus-visible,
-.chip:focus-visible,
-.srow .btn:focus-visible,
-.srow .word:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+.search input::placeholder {
+  color: var(--muted);
+  opacity: 1;
 }
 
 .search-hint,
-.plink-count,
 .pattern-kind {
-  margin: var(--space-1) 0 0;
   color: var(--muted);
-  font-size: 0.9rem;
-  font-weight: 400;
+  font-size: var(--text-small);
 }
 
-.plist,
 .slist {
-  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
   margin: 0;
   padding: 0;
+  list-style: none;
 }
 
-.plist li + li {
-  margin-top: var(--space-2);
-}
-
-.plink {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: var(--touch);
-  padding: var(--space-2) var(--space-3);
-  color: var(--text);
-  text-decoration: none;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-}
-
-.plink-title {
-  font-weight: 600;
-}
-
-.plink-count {
-  margin: 0;
+/* What is still to come, quietly. */
+.not-yet h2,
+.not-yet h3 {
+  color: var(--muted);
 }
 
 .not-yet h3 {
-  margin: var(--space-3) 0 0;
-  color: var(--muted);
-  font-size: 0.9rem;
+  margin: 0;
+  font-size: var(--text-small);
 }
 
 .not-yet ul {
-  list-style: none;
   margin: 0;
   padding: 0;
+  list-style: none;
 }
 
 .not-yet a {
@@ -90,110 +65,98 @@
   text-decoration: none;
 }
 
-.not-yet a:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
+/* A link on a line of its own. */
 .back {
   display: inline-flex;
   align-items: center;
+  justify-self: start;
+  gap: var(--space-1);
   min-height: var(--touch);
   color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.pattern {
+  gap: 18px;
+}
+
+.pattern-kind {
+  margin-top: -6px;
 }
 
 .explanation {
-  margin: var(--space-3) 0 0;
+  margin: 0;
 }
 
 .explanation code {
   padding: 0 var(--space-1);
-  background: var(--surface);
-  border: 1px solid var(--line);
   border-radius: 4px;
+  background: var(--soft);
+  font: inherit;
+}
+
+.row-about code,
+.gtable code {
   font: inherit;
 }
 
 .srow {
-  padding: var(--space-3);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
 }
 
-.srow + .srow {
-  margin-top: var(--space-2);
+.srow p {
+  margin: 0;
 }
 
 .srow-et {
-  margin: 0;
-  font-size: 1.25rem;
+  font-size: 1.3125rem;
+  font-weight: 600;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
 }
 
 .srow-en {
-  margin: var(--space-1) 0 0;
   color: var(--muted);
 }
 
 .srow-note {
-  margin: var(--space-2) 0 0;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 
 .srow-tools {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
-  margin-top: var(--space-2);
+  gap: 0 var(--space-3);
 }
 
 .chip {
   display: inline-flex;
   align-items: center;
+  min-width: var(--touch);
   min-height: var(--touch);
-  padding: 0 var(--space-2);
   color: var(--accent);
-  font-size: 0.9rem;
-}
-
-.glance-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--touch);
-  margin-bottom: var(--space-2);
-  color: var(--accent);
-}
-
-.glance-link:focus-visible,
-.show-all:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.glance-rule {
-  margin-top: var(--space-1);
-}
-
-.glance-rule code,
-.gtable code {
-  font: inherit;
+  font-size: var(--text-small);
 }
 
 .details {
-  margin-top: var(--space-3);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
 }
 
 /* A wide table scrolls inside its box, never the page. */
 .gtable-wrap {
   max-width: 100%;
-  margin: var(--space-3) 0;
   overflow-x: auto;
 }
 
 .gtable {
-  border-collapse: collapse;
   min-width: 100%;
+  border-collapse: collapse;
   font-size: 0.95rem;
 }
 
@@ -205,10 +168,10 @@
 
 .gtable th,
 .gtable td {
-  padding: var(--space-1) var(--space-2);
+  padding: 6px var(--space-2);
+  border-bottom: 1px solid var(--line);
   text-align: left;
   vertical-align: top;
-  border-bottom: 1px solid var(--line);
 }
 
 .gtable :is(th, td):first-child {
@@ -219,7 +182,7 @@
 @media (max-width: 400px) {
   .gtable th,
   .gtable td {
-    padding: var(--space-1);
+    padding: 6px var(--space-1);
   }
 }
 
@@ -229,8 +192,8 @@
 }
 
 .gtable tbody th {
-  font-weight: 400;
   color: var(--muted);
+  font-weight: 400;
 }
 
 .gform b {
@@ -239,18 +202,8 @@
 }
 
 .examples-title {
-  margin: var(--space-3) 0 var(--space-2);
-  color: var(--muted);
-  font-size: 0.9rem;
-  font-weight: 600;
-}
-
-.examples {
-  margin: 0 0 var(--space-3);
-}
-
-.show-all {
-  margin-top: var(--space-3);
+  margin: 0;
+  font-size: var(--text-base);
 }
 
 /* A form never breaks at its hyphen: `-le` stays whole. */
@@ -279,7 +232,7 @@
   padding: var(--space-3);
   padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom));
   background: var(--bg);
-  border-radius: var(--radius) var(--radius) 0 0;
+  border-radius: var(--radius-hero) var(--radius-hero) 0 0;
 }
 
 .panel-head {
@@ -291,7 +244,7 @@
   justify-content: space-between;
   gap: var(--space-2);
   margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) 0;
-  padding: var(--space-3);
+  padding: 12px var(--space-1) 12px var(--space-3);
   background: var(--bg);
 }
 
@@ -305,6 +258,6 @@
   }
 
   .panel {
-    border-radius: var(--radius);
+    border-radius: var(--radius-hero);
   }
 }

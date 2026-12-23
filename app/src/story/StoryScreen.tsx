@@ -9,6 +9,7 @@ import type { Curriculum } from "../content/load";
 import { sentencesOf } from "../content/outline";
 import type { Sentence } from "../content/schema";
 import { ReportProblem } from "../feedback/Feedback";
+import { Icon } from "../look/Icon";
 import { LOAD_FAILED, type ContentHandle } from "../content/useContent";
 import { nextPlayback, STOPPED, type Playback, type PlaybackEvent } from "./playback";
 import "./story.css";
@@ -182,6 +183,7 @@ function StoryText(props: StoryScreenProps & { sentences: readonly Sentence[] })
           disabled={tracks.length === 0}
           onClick={toggle}
         >
+          <Icon name={playback.status === "playing" ? "pause" : "play"} size={20} />
           {playback.status === "playing"
             ? "Pause"
             : playback.status === "paused"
@@ -271,7 +273,7 @@ function StoryText(props: StoryScreenProps & { sentences: readonly Sentence[] })
           </div>
         ))}
       </div>
-      <p class="card-hint">Tap a word to see its parts. Reading the story is not graded.</p>
+      <p class="card-hint">Tap any word to see its parts. Reading the story is not graded.</p>
     </>
   );
 }
