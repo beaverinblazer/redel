@@ -240,7 +240,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
     body: (
       <>
         <p>
-          Once Redel is open, it saves the whole course, sound included, on the device (about 50
+          Once Redel is open, it saves the whole course, sound included, on the device (about 70
           MB). Learn shows how far that has got. After that every sentence works without a
           connection.
         </p>

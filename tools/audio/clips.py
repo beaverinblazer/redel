@@ -23,7 +23,7 @@ class Clip:
 
 
 def voice_for(sentence_id: str) -> str:
-    """The voice of `u01-l01-s03`: the rotation's third."""
+    """The voice of `u01-l01-s03`: the rotation's fourth, since number 4 is its first."""
     number = int(sentence_id.rsplit("-s", 1)[1])
     return VOICES[number % len(VOICES)]
 
