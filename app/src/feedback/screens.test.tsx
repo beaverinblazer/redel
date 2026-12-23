@@ -5,7 +5,7 @@ import { SentenceCard } from "../card/SentenceCard";
 import { patternsCurriculum } from "../patterns/fixture";
 import type { Mode } from "../srs/schedule";
 import { appStorage, ladderCurriculum } from "../testing";
-import { FeedbackTo } from "./Feedback";
+import { FeedbackTo, ReportProblem } from "./Feedback";
 import { lineOn } from "./message";
 import type { Send } from "./send";
 
@@ -156,6 +156,19 @@ describe("“Report a problem”", () => {
     expect(await reported()).toContain("u01-l01-s02");
   });
 
+  it("begins anew where the page stays and only its item changes", async () => {
+    const about = (id: string) => (
+      <FeedbackTo.Provider value={send}>
+        <ReportProblem about={{ kind: "story", id, title: "Hommik" }} />
+      </FeedbackTo.Provider>
+    );
+    const { rerender } = render(about("u01-l02"));
+    write(await openReport(), "About the first");
+    rerender(about("u02-l09"));
+    expect(report()?.open).toBe(false);
+    expect((await openReport()).getByRole<HTMLTextAreaElement>("textbox").value).toBe("");
+  });
+
   it("stands with the flag, which stays on the device, and each says which it is", async () => {
     const storage = open("#/today");
     start();
@@ -272,7 +285,7 @@ describe("switched off", () => {
 
   it("no screen says anything about feedback or a coffee", async () => {
     const saysNothing = () => {
-      expect(document.body.textContent).not.toMatch(/feedback|report a problem|bugdrop|coffee/i);
+      expect(document.body.textContent).not.toMatch(/feedback|report|bugdrop|coffee/i);
     };
     open("#/help", off);
     saysNothing();

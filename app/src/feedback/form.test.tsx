@@ -281,10 +281,14 @@ describe("a new version, which reloads the app", () => {
     const { unmount } = showHeld();
     write("Good");
     pressSend();
+    await waitFor(() => {
+      expect(held()).toBe(2);
+    });
     unmount();
     await waitFor(() => {
-      expect(held()).toBe(1);
+      expect(release).toHaveBeenCalledOnce();
     });
+    expect(held()).toBe(1);
     end?.("sent");
     await waitFor(() => {
       expect(held()).toBe(0);
