@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { KeyForms, Sentence } from "../content/schema.ts";
 import type { Mode, Schedule } from "../srs/schedule.ts";
 import type { AudioPlayer } from "./audio.ts";
-import { SentenceCard, type SentenceCardProps } from "./SentenceCard.tsx";
+import { GRADE_HELP, SentenceCard, type SentenceCardProps } from "./SentenceCard.tsx";
 import { saveAutoplay } from "./preferences.ts";
 
 const sentence: Sentence = {
@@ -311,13 +311,18 @@ describe("Read", () => {
 
 describe("grade buttons", () => {
   it.each<Mode>(["read", "listen", "recall"])(
-    "say only Again, Good, Easy and their keys, with no day count, in %s",
+    "say Again, Good, Easy, their keys and what they mean, with no day count, in %s",
     (mode) => {
       show(mode, { schedule: box4 });
       if (mode !== "read") key(" ");
       const group = screen.getByRole("group", { name: "How did it go?" });
       const labels = [...group.querySelectorAll("button")].map((b) => b.textContent);
-      expect(labels).toEqual(["Again1", "Good2", "Easy3"]);
+      expect(labels).toEqual(
+        ["Again 1", "Good 2", "Easy 3"].map(
+          (name, i) => `${name}${String(Object.values(GRADE_HELP[mode])[i])}`,
+        ),
+      );
+      expect(group.textContent).not.toMatch(/\bdays?\b/);
     },
   );
 
@@ -381,7 +386,7 @@ describe("Listen", () => {
     show("listen");
     player.played = [];
     fireEvent.click(button(/^Replay/));
-    fireEvent.click(button(/Slow 0.75/));
+    fireEvent.click(button("Slow"));
     expect(player.played.map((p) => p.speed)).toEqual([1, 0.75]);
   });
 
@@ -615,6 +620,19 @@ describe("Flag", () => {
     expect(screen.queryByRole("button", { name: "Flag this sentence" })).toBeNull();
   });
 
+  it("is a flag at the top of the card, whose form opens and closes with it", () => {
+    show("read");
+    const flag = button("Flag this sentence");
+    expect(document.querySelector(".card-head")?.contains(flag)).toBe(true);
+    expect(flag.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(flag);
+    expect(flag.getAttribute("aria-expanded")).toBe("true");
+    fireEvent.click(flag);
+    expect(screen.queryByLabelText(/What looks wrong/)).toBeNull();
+    fireEvent.keyDown(flag, { key: " " });
+    expect(onGrade).not.toHaveBeenCalled();
+  });
+
   it("can be sent with no note, and cancelled", () => {
     show("read");
     fireEvent.click(button("Flag this sentence"));
@@ -664,32 +682,26 @@ describe("a new sentence or mode starts a fresh card", () => {
   });
 });
 
-describe("the line under the grade buttons", () => {
-  it("says what each grade means in Read", () => {
+describe("the words on the grade buttons", () => {
+  const words = () => [...document.querySelectorAll(".grade-about")].map((e) => e.textContent);
+
+  it("say what each grade means in Read", () => {
     show("read");
-    const group = screen.getByRole("group", { name: "How did it go?" });
-    const line = document.getElementById(group.getAttribute("aria-describedby") ?? "");
-    expect(line?.textContent).toBe(
-      "Again: didn't follow it · Good: understood it with the help · Easy: knew it already",
-    );
+    expect(words()).toEqual(["didn't follow", "with the help", "knew it"]);
   });
 
-  it("says in Listen that Good means understood before seeing the text", () => {
+  it("say in Listen that Good means understood before seeing the text", () => {
     show("listen");
+    expect(words()).toEqual([]);
     fireEvent.click(button(/Show text/));
-    expect(screen.getByText("Good: understood it before seeing the text")).toBeTruthy();
-    expect(screen.queryByText(/understood it with the help/)).toBeNull();
+    expect(words()).toEqual(["needed the text", "before the text", "at once"]);
   });
 
-  it("says in Recall that Good means said or wrote it right", () => {
+  it("say in Recall that Good means said or wrote it right", () => {
     show("recall", { schedule: box4 });
+    expect(words()).toEqual([]);
     fireEvent.click(button(/Show answer/));
-    expect(screen.getByText("Good: said or wrote it right")).toBeTruthy();
-  });
-
-  it("is not shown before the answer, with the grade buttons", () => {
-    show("recall", { schedule: box4 });
-    expect(screen.queryByText("Good: said or wrote it right")).toBeNull();
+    expect(words()).toEqual(["missed it", "got it right", "right at once"]);
   });
 
   it("Listen's prompt says to understand it, then show the text", () => {
