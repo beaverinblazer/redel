@@ -128,8 +128,10 @@ Only for a new account, or for a copy of your own.
 4. Publish once. Then, in Cloudflare's dashboard, open the project and add your address under **Custom
    domains**.
 
-For a copy of your own, change three places: `PAGES_PROJECT` in `mise.toml`, the address in
-`app/src/home.ts`, and the feedback settings ([feedback.md](feedback.md)).
+For a copy of your own, change `PAGES_PROJECT` in `mise.toml`, and the project's name in step 3. Replace the
+address everywhere in `app/`: `git grep redel.beaverinblazer.site app` finds it in `app/index.html`,
+`app/hosting/`, `app/src/home.ts` and the tests. Then set the feedback to your own repository, or switch it
+off ([feedback.md](feedback.md)): until then your learners' messages come to ours.
 
 **Files are uploaded directly.** The host isn't connected to GitHub, and a project of this kind can't be
 switched to that later.
