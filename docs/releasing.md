@@ -83,8 +83,8 @@ Only the built site, `app/dist`. `./redel check:site`, a part of `check` and of 
 
 ## Being found
 
-Every screen is behind a `#`, so a search engine sees one page, `app/index.html`. `check:site` holds what is
-said here.
+Every screen is behind a `#`, so a search engine sees one page, `app/index.html`. `check:site` holds
+most of these rules.
 
 - **It has one address.** The page names it wherever it is served, so the second address below doesn't
   compete with it.
