@@ -6,6 +6,9 @@ import type { Curriculum } from "../content/load";
 import { UnitName } from "../content/UnitName";
 import { Diagram } from "../diagrams/Diagram";
 import type { Pattern } from "../content/schema";
+import { Icon } from "../look/Icon";
+import { PageHead } from "../look/PageHead";
+import { Row, Rows } from "../look/Rows";
 import type { Progress } from "../progress/schema";
 import { Details } from "./Details";
 import { notYetByUnit, summarisePatterns, type PatternSummary } from "./learned";
@@ -67,11 +70,8 @@ function PatternList({ progress, curriculum, player }: PatternsScreenProps) {
   }, []);
 
   return (
-    <>
-      <h1>Patterns</h1>
-      <a class="glance-link" href="#/grammar">
-        Grammar at a glance →
-      </a>
+    <div class="wide parts-of-screen">
+      <PageHead title="Patterns" />
       <form
         class="search"
         role="search"
@@ -100,22 +100,18 @@ function PatternList({ progress, curriculum, player }: PatternsScreenProps) {
       </form>
 
       {searching ? (
-        <section aria-label="Search results" aria-live="polite">
+        <section class="part-of-screen" aria-label="Search results" aria-live="polite">
           {result.patterns.length === 0 && result.sentenceTotal === 0 && (
             <p class="empty">Nothing found for “{query.trim()}”.</p>
           )}
           {result.patterns.length > 0 && (
             <>
               <h2>{plural(result.patterns.length, "pattern", "patterns")}</h2>
-              <ul class="plist">
+              <Rows>
                 {result.patterns.map((p) => (
-                  <li key={p.id}>
-                    <a class="plink" href={`#/patterns/${p.id}`}>
-                      <span class="plink-title">{p.title}</span>
-                    </a>
-                  </li>
+                  <Row key={p.id} title={p.title} href={`#/patterns/${p.id}`} />
                 ))}
-              </ul>
+              </Rows>
             </>
           )}
           {result.sentenceTotal > 0 && (
@@ -143,9 +139,19 @@ function PatternList({ progress, curriculum, player }: PatternsScreenProps) {
       ) : summaries.length === 0 ? (
         <p class="empty">No patterns yet.</p>
       ) : (
-        <PatternGroups summaries={summaries} curriculum={curriculum} />
+        <>
+          <Rows>
+            <Row
+              icon="book"
+              title="Grammar at a glance"
+              about="Every pattern in the order of the course"
+              href="#/grammar"
+            />
+          </Rows>
+          <PatternGroups summaries={summaries} curriculum={curriculum} />
+        </>
       )}
-    </>
+    </div>
   );
 }
 
@@ -155,28 +161,31 @@ function PatternGroups(props: { summaries: PatternSummary[]; curriculum: Curricu
   const met = summaries.filter((s) => s.met);
   const notYet = notYetByUnit(summaries, curriculum);
   return (
-    <>
-      <section aria-labelledby="met-h">
-        <h2 id="met-h">Met</h2>
+    <div class="columns">
+      <section class="part-of-screen" aria-labelledby="met-h">
+        <div class="line">
+          <h2 id="met-h">Met</h2>
+          <p class="aside">
+            {met.length} of {plural(summaries.length, "pattern", "patterns")}
+          </p>
+        </div>
         {met.length === 0 ? (
           <p class="empty">Patterns come here as you meet them.</p>
         ) : (
-          <ol class="plist">
+          <Rows>
             {met.map(({ pattern, sentenceIds, learned }) => (
-              <li key={pattern.id}>
-                <a class="plink" href={`#/patterns/${pattern.id}`}>
-                  <span class="plink-title">{pattern.title}</span>
-                  <span class="plink-count">
-                    {learned} of {plural(sentenceIds.length, "sentence", "sentences")} learned
-                  </span>
-                </a>
-              </li>
+              <Row
+                key={pattern.id}
+                title={pattern.title}
+                about={`${String(learned)} of ${plural(sentenceIds.length, "sentence", "sentences")} learned`}
+                href={`#/patterns/${pattern.id}`}
+              />
             ))}
-          </ol>
+          </Rows>
         )}
       </section>
       {notYet.length > 0 && (
-        <section class="not-yet" aria-labelledby="not-yet-h">
+        <section class="not-yet part-of-screen" aria-labelledby="not-yet-h">
           <h2 id="not-yet-h">Not yet</h2>
           {notYet.map(({ unit, title, patterns }) => (
             <div key={unit}>
@@ -194,7 +203,7 @@ function PatternGroups(props: { summaries: PatternSummary[]; curriculum: Curricu
           ))}
         </section>
       )}
-    </>
+    </div>
   );
 }
 
@@ -206,7 +215,7 @@ export function PatternBody(props: {
 }) {
   const { pattern, curriculum, player } = props;
   return (
-    <>
+    <div class="pattern parts-of-screen">
       <p class="pattern-kind">
         {pattern.kind === "P"
           ? "You will be asked to produce this."
@@ -221,10 +230,11 @@ export function PatternBody(props: {
       )}
       {pattern.id === "sounds" && (
         <a class="back" href="#/help/sounds">
-          Hear the sounds of Estonian →
+          Hear the sounds of Estonian
+          <Icon name="next" size={20} />
         </a>
       )}
-    </>
+    </div>
   );
 }
 
@@ -237,23 +247,23 @@ function PatternPage(props: PatternsScreenProps) {
   );
   if (!summary) {
     return (
-      <>
+      <div class="parts-of-screen">
         <BackLink back={back} />
         <h1>Patterns</h1>
         <p class="empty">There is no such pattern.</p>
-      </>
+      </div>
     );
   }
   const { pattern, sentenceIds, learned } = summary;
   return (
-    <>
+    <div class="parts-of-screen">
       <BackLink back={back} />
       <h1>{pattern.title}</h1>
       <PatternBody pattern={pattern} curriculum={curriculum} player={player} />
-      <h2>
-        {plural(sentenceIds.length, "sentence", "sentences")}
-        <span class="plink-count"> · {learned} learned</span>
-      </h2>
+      <div class="line">
+        <h2>{plural(sentenceIds.length, "sentence", "sentences")}</h2>
+        <p class="aside">{learned} learned</p>
+      </div>
       {sentenceIds.length === 0 ? (
         <p class="empty">No sentence uses it yet.</p>
       ) : (
@@ -275,7 +285,7 @@ function PatternPage(props: PatternsScreenProps) {
       {!all && sentenceIds.length > FIRST_SENTENCES && (
         <button
           type="button"
-          class="button show-all"
+          class="button"
           onClick={() => {
             setAll(true);
           }}
@@ -283,6 +293,6 @@ function PatternPage(props: PatternsScreenProps) {
           Show all {plural(sentenceIds.length, "sentence", "sentences")}
         </button>
       )}
-    </>
+    </div>
   );
 }

@@ -93,9 +93,14 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
             the parts). Easy: you knew it already.
           </dd>
           <dt>Listen</dt>
-          <dd>Good: you understood it before seeing the text.</dd>
+          <dd>
+            Again: you needed the text. Good: you understood it before seeing the text. Easy: you
+            understood it at once.
+          </dd>
           <dt>Recall</dt>
-          <dd>Good: you said or wrote it right.</dd>
+          <dd>
+            Again: you missed it. Good: you said or wrote it right. Easy: it was right at once.
+          </dd>
         </dl>
         <p>
           Again brings the sentence back three cards later, in Read (in Listen after a missed
@@ -103,7 +108,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
         </p>
         <p>
           Tapped the wrong one? <strong>Undo</strong> shows for a few seconds after each grade and
-          puts the card back as it was. Leave a session for another screen and{" "}
+          puts the card back as it was. The cross at the top leaves a session, and{" "}
           <strong>Continue</strong> on Learn picks it up at the same card, the same day.
         </p>
       </>
@@ -167,8 +172,9 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
           there is no account.
         </p>
         <p>
-          In Settings, <strong>Export</strong> saves your progress to a dated file; keep it
-          somewhere safe, like iCloud Drive. Learn reminds you after 14 days without one.
+          In Settings (at the top of Learn), <strong>Export</strong> saves your progress to a dated
+          file; keep it somewhere safe, like iCloud Drive. Learn reminds you after 14 days without
+          one.
         </p>
         <p>
           To move to another device, or to bring two together, export on one and choose{" "}
@@ -206,9 +212,9 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
     icon: "flag",
     body: (
       <p>
-        If a sentence, its English or its parts look wrong, tap <strong>Flag this sentence</strong>{" "}
-        on the card and say what, if you like. The flag is kept with your progress (and in your
-        backups) for a later fix. It does not change the sentence&apos;s schedule.
+        If a sentence, its English or its parts look wrong, tap the flag at the top of the card and
+        say what, if you like. The flag is kept with your progress (and in your backups) for a later
+        fix. It does not change the sentence&apos;s schedule.
       </p>
     ),
   },
@@ -250,7 +256,7 @@ export function HelpScreen({ onIntro, topic, sections = HELP_SECTIONS }: HelpScr
     if (topic) scrollToSection(topic);
   }, [topic]);
   return (
-    <div class="help parts-of-screen">
+    <div class="parts-of-screen">
       <PageHead title="Help" />
       <nav aria-label="Help topics">
         <Rows>

@@ -96,6 +96,36 @@ describe("touch targets", () => {
     expect(ruleOf(look, ".icon-button")).toContain("min-width: var(--touch)");
   });
 
+  it("everything tapped on a screen of its own is at least 44px tall", () => {
+    const tapped = {
+      "card/card.css": [".sound", ".grade", ".part-link", ".notes a", ".card-toggle"],
+      "patterns/patterns.css": [".search input", ".not-yet a", ".back", ".chip"],
+      "progress-view/progress-view.css": [".bar-line"],
+      "settings/settings.css": ['.field input[type="number"]', ".choice"],
+      "help/help.css": [".help-link", ".sounds-play"],
+    };
+    for (const [file, selectors] of Object.entries(tapped))
+      for (const one of selectors)
+        expect(leastHeight(ruleOf(readCss(file), one)), one).toBeGreaterThanOrEqual(44);
+  });
+
+  it("a word of a sentence has a 44px box, and its lines stand as far apart", () => {
+    const card = readCss("card/card.css");
+    const box = ruleOf(card, ".word::after");
+    expect(box).toContain("width: max(100%, var(--touch))");
+    expect(box).toContain("height: var(--touch)");
+    const lines = (file: string, selector: string) => {
+      const rule = ruleOf(readCss(file), selector);
+      const size = Number(/font-size: (?:min\()?([\d.]+)rem/.exec(rule)?.[1]);
+      return size * 16 * Number(/line-height: ([\d.]+)/.exec(rule)?.[1]);
+    };
+    // Within a pixel or two where the text is not read under time.
+    expect(lines("card/card.css", ".card-et")).toBeGreaterThanOrEqual(44);
+    expect(lines("card/card.css", ".card-et--long")).toBeGreaterThanOrEqual(44);
+    expect(lines("patterns/patterns.css", ".srow-et")).toBeGreaterThanOrEqual(39);
+    expect(lines("story/story.css", ".story-text")).toBeGreaterThanOrEqual(41);
+  });
+
   it("the tabs are at least 44px tall, on a phone and in the side menu of a laptop", () => {
     const [phone = "", laptop = ""] = app.split("@media (min-width: 48rem) {");
     for (const one of [phone, laptop])
@@ -112,6 +142,17 @@ describe("large letters and small screens", () => {
   it("a long word breaks before the page scrolls sideways", () => {
     for (const part of [".row-words", ".hero"])
       expect(ruleOf(look, part), part).toContain("overflow-wrap: anywhere");
+  });
+
+  it("the three grades and the three sounds stand under each other where they do not fit", () => {
+    const card = readCss("card/card.css");
+    expect(ruleOf(card, ".grades")).toContain("flex-wrap: wrap");
+    expect(ruleOf(card, ".sounds")).toContain("auto-fit");
+  });
+
+  it("Undo's line on a narrow screen is kept free while Undo is away", () => {
+    const narrow = readCss("today/today.css").split("@media (max-width: 20em) {")[1] ?? "";
+    expect(ruleOf(narrow, ".undo")).toMatch(/flex: 1 0 100%;[^}]*min-height: 3\.5em/);
   });
 
   it("the tabs scroll away with a screen too low for them, and stand at its top", () => {

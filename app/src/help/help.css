@@ -1,8 +1,9 @@
 /* The intro and Help: short text, small drawings in the token colours. */
 .intro {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: 18px;
 }
 
 .intro h1:focus {
@@ -13,16 +14,24 @@
   margin: 0;
 }
 
+.intro-far {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--touch);
+}
+
+.intro-far .track {
+  flex: 1;
+}
+
 .intro-count {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 
 .intro-example {
-  padding: var(--space-2) var(--space-3);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  font-size: var(--text-part);
 }
 
 .intro-list,
@@ -31,10 +40,18 @@
   padding-left: var(--space-4);
 }
 
+/* On a phone the way on stays at the bottom, in the same place on every screen. */
 .intro-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+  flex-direction: column;
+  margin-top: auto;
+  padding-top: var(--space-3);
+}
+
+@media (min-width: 48rem) {
+  .intro-buttons {
+    flex-direction: row;
+    margin-top: 0;
+  }
 }
 
 .picture {
@@ -125,16 +142,12 @@
   color: var(--accent);
 }
 
-.help .sounds-pair {
-  list-style: none;
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  display: flex;
-  flex-direction: column;
+.sounds-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
+  margin: 0;
+  list-style: none;
 }
 
 .sounds-pair li {
@@ -143,15 +156,23 @@
   gap: var(--space-3);
 }
 
-.help .sounds-play {
-  min-width: var(--touch);
+.sounds-play {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch);
   min-height: var(--touch);
-  align-self: center;
-  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--accent);
+  cursor: pointer;
 }
 
 .sounds-text strong {
-  font-size: 1.15rem;
+  font-size: 1.1875rem;
 }
 
 .sounds-text span {
