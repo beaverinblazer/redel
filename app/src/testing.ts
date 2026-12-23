@@ -119,3 +119,15 @@ export const cardCount = (): string | undefined =>
 
 /** The words under the day's bar on Learn, "24 cards today, about 9 minutes". */
 export const dayLine = (): string | undefined => document.querySelector(".hero-far p")?.textContent;
+
+/** How long Preact waits for a frame before it goes on without one. */
+const FRAME_WAIT_MS = 35;
+
+/**
+ * Done when Preact has run the effects and clean-ups it put off until the next frame, also where none
+ * comes. Timers of one length run in the order they were set, so Preact's own are over first.
+ */
+export async function lastFrame(): Promise<void> {
+  await new Promise((resolve) => setTimeout(resolve, FRAME_WAIT_MS));
+  await new Promise((resolve) => setTimeout(resolve));
+}
