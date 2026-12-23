@@ -1,7 +1,4 @@
 # Cloudflare Pages reads this; copied into the build by plugins/hosting.ts.
-# Ask search engines not to list the site.
-/*
-  X-Robots-Tag: noindex
 
 # The worker holds the version: never stored by a browser or the CDN.
 /sw.js

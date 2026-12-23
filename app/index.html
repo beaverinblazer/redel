@@ -12,10 +12,73 @@
     <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />
     <link rel="icon" href="/icons/icon-192.png" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-    <title>Redel</title>
+    <title>Redel: learn Estonian from zero to B1, free</title>
+    <meta
+      name="description"
+      content="Learn Estonian from zero to the level of the B1 exam, with short sentences, audio and every word shown in its parts. Free, offline too, no account."
+    />
+    <link rel="canonical" href="https://redel.beaverinblazer.site/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://redel.beaverinblazer.site/" />
+    <meta property="og:title" content="Redel: learn Estonian from zero to B1, free" />
+    <meta
+      property="og:description"
+      content="Learn Estonian from zero to the level of the B1 exam, with short sentences, audio and every word shown in its parts. Free, offline too, no account."
+    />
+    <meta property="og:image" content="https://redel.beaverinblazer.site/share.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A ladder beside an Estonian sentence and its parts" />
+    <!-- X takes the rest from the og: tags. -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          { "@type": "WebSite", "name": "Redel", "url": "https://redel.beaverinblazer.site/" },
+          {
+            "@type": "WebApplication",
+            "name": "Redel",
+            "url": "https://redel.beaverinblazer.site/",
+            "description": "Learn Estonian from zero to the level of the B1 exam, with short sentences, audio and every word shown in its parts. Free, offline too, no account.",
+            "image": "https://redel.beaverinblazer.site/share.png",
+            "applicationCategory": "EducationalApplication",
+            "operatingSystem": "Any",
+            "offers": { "@type": "Offer", "price": 0, "priceCurrency": "EUR" }
+          }
+        ]
+      }
+    </script>
+    <!-- Where the app runs, the text it replaces is never drawn or read aloud. -->
+    <script>
+      document.documentElement.className = "js";
+    </script>
+    <style>
+      .js .served {
+        display: none;
+      }
+    </style>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <main class="screen served">
+        <h1>Learn Estonian from zero to B1, a sentence at a time</h1>
+        <p>
+          Redel is a free app for anybody who learns Estonian, from the first word to the level of
+          the state B1 exam. Each short sentence brings one new thing, a word or an ending.
+        </p>
+        <p>
+          Tap a word to see its parts: <i lang="et">koolis</i> is <i lang="et">kooli</i> (school)
+          and <i lang="et">-s</i> (in). Every sentence has its English and its sound, and comes back
+          for review.
+        </p>
+        <p>
+          It runs in the browser on a phone or a computer, offline too. There is no account, and
+          your progress stays on your device.
+        </p>
+        <noscript><p>To start, turn on JavaScript.</p></noscript>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

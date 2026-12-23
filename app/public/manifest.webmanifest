@@ -1,7 +1,7 @@
 {
   "name": "Redel",
   "short_name": "Redel",
-  "description": "Estonian to the B1 exam, one sentence at a time.",
+  "description": "Learn Estonian from zero to B1, a sentence at a time.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

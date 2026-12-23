@@ -17,6 +17,7 @@ import { SoundsPage } from "./help/SoundsPage";
 import { hasSeenIntro, markIntroSeen, needsHomeScreen } from "./help/first-run";
 import { HoldUpdates } from "./pwa/hold";
 import { InstallHint } from "./pwa/InstallHint";
+import { Moved } from "./pwa/Moved";
 import { OfflineStatus } from "./pwa/OfflineStatus";
 import { Icon } from "./look/Icon";
 import { useDownload } from "./pwa/useDownload";
@@ -54,6 +55,8 @@ export interface AppProps {
   download?: DownloadWatch | undefined;
   /** Hands the learner a file; the browser's download or share by default. */
   save?: SaveFile;
+  /** The address the app is opened at. */
+  host?: string;
   /** Takes a message to us; without it the app offers no feedback. */
   feedback?: Send | undefined;
   /** Where the coffee link leads; without it there is none. */
@@ -115,6 +118,7 @@ function Screens({
   update,
   download,
   save = saveFile,
+  host = location.hostname,
   held,
 }: Omit<AppProps, "feedback" | "coffee"> & { held: boolean }) {
   const [hash, setHash] = useState(location.hash);
@@ -197,6 +201,7 @@ function Screens({
             updating={updating}
             aside={
               <>
+                <Moved host={host} storage={storage} />
                 <BackupReminder
                   progress={handle.progress}
                   storage={storage}

@@ -1,0 +1,87 @@
+<!doctype html>
+<!-- The picture a shared link shows, 1200 by 630: `./redel share-picture` draws share.png from it. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Redel's share picture</title>
+    <style>
+      body {
+        box-sizing: border-box;
+        width: 1200px;
+        height: 630px;
+        margin: 0;
+        padding: 64px 72px;
+        overflow: hidden;
+        background: #1f5fbf;
+        color: #ffffff;
+        font-family: system-ui, sans-serif;
+      }
+      .ladder {
+        position: absolute;
+        top: 64px;
+        right: 84px;
+        height: 502px;
+        fill: #ffffff;
+      }
+      .name {
+        margin: 0;
+        color: #dbe7fa;
+        font-size: 40px;
+        font-weight: 600;
+      }
+      h1 {
+        max-width: 760px;
+        margin: 12px 0 44px;
+        font-size: 72px;
+        font-weight: 700;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+      }
+      .card {
+        box-sizing: border-box;
+        width: 690px;
+        padding: 28px 36px;
+        border-radius: 24px;
+        background: #fbfaf7;
+        color: #1c1b19;
+      }
+      .card p {
+        margin: 0;
+      }
+      .sentence {
+        font-size: 46px;
+        font-weight: 700;
+      }
+      .sentence span {
+        border-bottom: 5px solid #1f5fbf;
+      }
+      .card .parts {
+        margin-top: 18px;
+        color: #5f5c54;
+        font-size: 34px;
+      }
+      .parts b {
+        color: #1f5fbf;
+      }
+    </style>
+  </head>
+  <body>
+    <p class="name">Redel</p>
+    <h1>Learn Estonian from zero to B1</h1>
+    <div class="card">
+      <p class="sentence" lang="et">Me oleme peaaegu <span>kodus</span>.</p>
+      <p class="parts"><b lang="et">kodu</b> home + <b lang="et">s</b> in, at</p>
+    </div>
+    <svg class="ladder" viewBox="22 2 76 136">
+      <g>
+        <rect x="30" y="18" width="60" height="9" opacity="0.4" />
+        <rect x="30" y="42" width="60" height="9" opacity="0.4" />
+        <rect x="30" y="66" width="60" height="9" fill="#ffe9a8" />
+        <rect x="30" y="90" width="60" height="9" />
+        <rect x="30" y="114" width="60" height="9" />
+      </g>
+      <rect x="22" y="2" width="11" height="136" rx="4" />
+      <rect x="87" y="2" width="11" height="136" rx="4" />
+    </svg>
+  </body>
+</html>

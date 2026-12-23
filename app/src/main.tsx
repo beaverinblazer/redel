@@ -35,6 +35,8 @@ const download = worker ? downloadWatch(navigator.serviceWorker) : undefined;
 const service = import.meta.env.DEV ? { ...SERVICE, address: STAND_IN_ADDRESS } : SERVICE;
 const feedback = TAKES_FEEDBACK ? sendTo(service, versionName) : undefined;
 
+// The text served for readers without JavaScript makes room for the app.
+root.replaceChildren();
 render(
   <App
     install={install}

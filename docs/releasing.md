@@ -83,8 +83,11 @@ Only the built site, `app/dist`. `./redel check:site`, a part of `check` and of 
 
 ## Being found
 
-Every screen is behind a `#`, so a search engine sees one page, `app/index.html`.
+Every screen is behind a `#`, so a search engine sees one page, `app/index.html`. `check:site` holds what is
+said here.
 
+- **It has one address.** The page names it wherever it is served, so the second address below doesn't
+  compete with it.
 - **It says something without JavaScript:** a heading and a few sentences, which go away as the app
   starts. Google runs the app and reads the first screen of the intro. Both must say the same.
 - **It says only what is true.** The data for search engines calls Redel a free web app for education,
@@ -94,11 +97,20 @@ Every screen is behind a `#`, so a search engine sees one page, `app/index.html`
 
 A change to `robots.txt` can take four hours to show, since Cloudflare lets browsers keep the old one.
 
-**Telling Google and Bing about the site** is done once, by the owner of the domain. In
-[Google's Search Console](https://search.google.com/search-console) add the domain, put the TXT record it
-shows into the domain's DNS and leave it there, then send in
-`https://redel.beaverinblazer.site/sitemap.xml`. [Bing](https://www.bing.com/webmasters) can import the
-site from there.
+### Registering with Google and Bing
+
+Done once, by the owner of the domain, with their own accounts. Nothing in the repository changes.
+
+1. **Google.** In [Search Console](https://search.google.com/search-console) add a property of the kind
+   **Domain**, `beaverinblazer.site`; it covers every app under it. Google shows a TXT record. Add it in
+   Cloudflare's dashboard (the domain, DNS, Records: type TXT, name `@`), then press Verify. Leave the record
+   there: without it the site is no longer verified.
+2. In that property, under **Sitemaps**, submit `https://redel.beaverinblazer.site/sitemap.xml`. Then paste
+   `https://redel.beaverinblazer.site/` into the bar at the top, press **Test live URL** and, if the page can
+   be indexed, **Request indexing**. It takes days, sometimes weeks.
+3. **Bing**, which DuckDuckGo and others use too. In its [Webmaster
+   Tools](https://www.bing.com/webmasters) choose **Import** from Google Search Console. It wants lasting
+   access to that account; without it, add the site by hand and prove it with the DNS record that Bing shows.
 
 ## Setting it up from nothing
 
