@@ -163,7 +163,8 @@ It is a list of blocks:
 
 **A diagram** is drawn in [`app/src/diagrams/`](../app/src/diagrams/), 320 wide, with an
 `aria-label` that says everything the picture says. Add its name to `DIAGRAMS` in the schema, run
-`./redel content:schema`, and name it in the pattern's row of the curriculum map.
+`./redel content:schema`, and give it a line above the patterns' table in
+the curriculum map, such as ``- Diagram `clock`: `clock`.``: the diagram first, then its patterns.
 
 ## Dictionary forms
 

@@ -7,13 +7,16 @@ For anyone who wants to know what the course does and why. How the code does it 
 
 _Redel_ is Estonian for ladder. You learn through whole sentences, never through lists of words, and
 each sentence brings **one new thing**: a word, an ending, a person or a tense. Fifteen to
-twenty-five of them make a ladder. This is how one begins:
+twenty-five of them make a ladder. This is how one in unit 2
+begins:
 
 | Sentence | In English | What is new |
 | --- | --- | --- |
-| Kus sa elad? | Where do you live? | `-d` = you |
-| Ma elan Tallinnas, see on kena linn. | I live in Tallinn, it's a nice town. | `-s` = in |
-| Ma elan linnas, mitte maal. | I live in town, not in the country. | `mitte` = not |
+| Kuhu sa lähed? Toidupoodi, mitte koju. | Where are you going? To the grocery shop, not home. | A short form that means “into”: `koju`, `toidupoodi` |
+| Ma tulen sealt, keskuse juurest, koju. | I'm coming home from there, from near the shopping centre. | `sealt` = from there |
+| Kool on kaugel, park on lähedal. | The school is far, the park is near. | `park` = park |
+
+The very first ladders bring a little more at a time, since nothing is known yet.
 
 The last ladder of each unit is a **story**: its sentences make one text. Once you have met all of
 them, you can read and hear it as a whole.
@@ -91,7 +94,7 @@ of the B1 exam and the grammar that the topic needs most.
 | --- | --- | --- |
 | 1 | Me and my family | Present tense, _in_ and _to_, having, numbers and time |
 | 2 | Home and hometown | Under and beside, adjectives that agree, the plural |
-| 3 | My day and my work | Two infinitives, with and without a subject of their own, _because_ |
+| 3 | My day and my work | The two infinitives (_I want to go, I go to eat_), _by bus_, _before_ and _after_, _because_ |
 | 4 | Free time | The past, liking to do something, making plans |
 | 5 | Shopping and services | Amounts, comparing, asking politely, commands |
 | 6 | Food and drink | Without, for, being hungry, plural cases |
@@ -153,5 +156,6 @@ are clear, but no people. Listen to real Estonian as well.
 ## Privacy
 
 There are no accounts, no cookies and no statistics. Your progress stays in your browser, and an
-export makes a file of it to keep or to take to another device. The app sends only what you write
-with “Give feedback” or “Report a problem”, after you press Send, and that is public.
+export makes a file of it to keep or to take to another device. Nothing is sent until you press Send
+under “Give feedback” or “Report a problem”: then your words and files go out, with the sentence or pattern
+they are about and the app's version, and anybody can read them.

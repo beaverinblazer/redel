@@ -36,8 +36,11 @@ def _without_blocks(text: str) -> str:
 def _links(text: str) -> list[str]:
     """Where links and pictures lead, those to other sites left out."""
     prose = re.sub(r"`[^`]*`", "", _without_blocks(text))
-    found = re.findall(r"\]\(([^)\s]+)\)|(?:src|href)=\"([^\"]+)\"", prose)
-    return [a or b for a, b in found if not re.match(r"[a-z]+:", a or b)]
+    inline = r"\]\(<?([^)\s>]+)"
+    referred = r"^ *\[[^]]+\]: *<?([^\s>]+)"
+    html = r"(?:src|href)=[\"']([^\"']+)"
+    found = re.findall(f"{inline}|{referred}|{html}", prose, re.M)
+    return [link for link in map("".join, found) if not re.match(r"[a-z]+:", link)]
 
 
 def _anchors(text: str) -> set[str]:
@@ -61,16 +64,19 @@ def _there(name: str) -> bool:
         return True
     if any(path.endswith(f"/{name}") for path in FILES):
         return True
-    return bool(_git("check-ignore", "-z", "--no-index", "--stdin", given=name))
+    # With a slash too: a folder that no build has made yet is ignored only as a folder.
+    asked = f"{name}\0{name.rstrip('/')}/"
+    return bool(_git("check-ignore", "-z", "--no-index", "--stdin", given=asked))
 
 
 def test_links_anchors_and_names_are_found_in_a_text() -> None:
     text = (
         '# It\'s `new`: a/b\n[a](b.md#c) ![p](p.png) <img src="i.webp"> [w](https://x.test)\n'
+        "[t](t.md \"title\") <img src='j.webp'> [r][r]\n\n[r]: r.md\n"
         "`[no](code)`\n```\n# no\n[no](block) `app/no.ts`\n```\n"
         "See `tools/x.py`, `./README.md`, `rules.ts:12`, `app/src/`, `kooli-s`, `u01/<id>.json`."
     )
-    assert _links(text) == ["b.md#c", "p.png", "i.webp"]
+    assert _links(text) == ["b.md#c", "p.png", "i.webp", "t.md", "j.webp", "r.md"]
     assert _anchors(text) == {"its-new-ab"}
     assert _names(text) == ["tools/x.py", "README.md", "rules.ts", "app/src/"]
 
@@ -82,6 +88,7 @@ def test_a_file_that_is_gone_is_not_there_and_one_kept_out_of_git_is() -> None:
     assert _there("app/src/srs/rules.ts")
     assert _there("rules.ts")
     assert _there("app/dist/")
+    assert _there("app/dist")
     assert _there("exam-materials/harno/")
 
 

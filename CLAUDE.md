@@ -12,8 +12,8 @@ ships finished: content, tests, docs.
 - `tools/`: the content check (Python, EstNLTK) and the audio generator.
 - `exam-materials/harno/`: the official sample tasks and recordings. Local only, never
   committed (gitignored).
-- `docs/`: how things are now; the code's rules are in `docs/development.md`. `docs/reference/`: the learner's early lessons and study plan, read
-  only. Local only, never committed (gitignored).
+- `docs/`: how things are now; the code's rules are in `docs/development.md`. `docs/reference/`:
+  the learner's early lessons and study plan, read only. Local only, never committed (gitignored).
 - `mise.toml` and `./redel`: every command.
 
 ## Hard rules

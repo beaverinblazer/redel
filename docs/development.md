@@ -58,19 +58,19 @@ GitHub runs `./redel check` too, but only for what is on `main`.
 | `tools/` | The content check and the sound generator, in Python |
 | `docs/` | These pages |
 
-In `app/src/`:
+In the app itself:
 
 | Folder | What is in it |
 | --- | --- |
-| `srs/` | When a sentence comes back. `rules.ts` has every number |
-| `progress/` | The learner's progress: its format, saving, merging |
-| `today/` | Learn and the session |
-| `card/` | One sentence in its three modes, the comparison of a typed answer, recording |
-| `patterns/`, `diagrams/` | The Patterns tab, search, Grammar at a glance |
-| `progress-view/`, `story/`, `help/`, `settings/`, `backup/`, `feedback/` | The other screens |
-| `content/` | The content's format, and how it is loaded |
-| `pwa/` | Installing, offline use, updates |
-| `look/`, `tokens.css` | Shared parts of the screens, and the colours |
+| `app/src/srs/` | When a sentence comes back. `rules.ts` has every number |
+| `app/src/progress/` | The learner's progress: its format, saving, merging |
+| `app/src/today/` | Learn and the session |
+| `app/src/card/` | One sentence in its three modes, the comparison of a typed answer, recording |
+| `app/src/patterns/`, `app/src/diagrams/` | The Patterns tab, search, Grammar at a glance |
+| `app/src/progress-view/`, `app/src/story/`, `app/src/help/`, `app/src/settings/`, `app/src/backup/`, `app/src/feedback/` | The other screens |
+| `app/src/content/` | The content's format, and how it is loaded |
+| `app/src/pwa/` | Installing, offline use, updates |
+| `app/src/look/`, `app/src/tokens.css` | Shared parts of the screens, and the colours |
 
 ## How it is written
 

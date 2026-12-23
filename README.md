@@ -33,7 +33,8 @@ after about a year.
 Redel doesn't practise the exam's own tasks, and nobody talks with you or corrects your texts.
 [How it works](docs/how-it-works.md) says more about the method and its limits.
 
-The app's **Help** says how to install it on a phone, keep a backup and move to another device.
+The app shows how to install it on a phone when you first open it there. Backups and moving to another device
+are in its **Help**.
 
 ## Something is wrong, or missing?
 
