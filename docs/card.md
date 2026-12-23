@@ -1,7 +1,7 @@
 # The sentence card
 
 The card the learner spends most time on: one sentence in one of three modes. The code is
-`app/src/card/`; the Today screen hosts it (`docs/today.md`). The card knows nothing of the scheduler's choices: it
+`app/src/card/`; Learn hosts it (`docs/today.md`). The card knows nothing of the scheduler's choices: it
 is given a sentence and a mode, and reports an answer.
 
 ## Using it
@@ -10,7 +10,7 @@ is given a sentence and a mode, and reports an answer.
 <SentenceCard
   sentence={sentence}        // content/schema.ts's Sentence
   mode={card.mode}           // "read" | "listen" | "recall", from the scheduler
-  heading={<CardHeading />}  // optional: shown at the top (Today: unit and ladder)
+  heading={<CardHeading />}  // optional: shown at the top (Learn: unit and ladder)
   marked={[0, 2]}            // optional: words to mark as new, by index
   schedule={schedules[id]}   // undefined for a new sentence
   patterns={patternsById}    // optional: titles for the pattern links
@@ -22,6 +22,7 @@ is given a sentence and a mode, and reports an answer.
   onReveal={() => ...}       // optional: told when the answer or text shows
   onGrade={(grade) => ...}   // "again" | "good" | "easy"
   onFlag={(note) => ...}     // the learner flagged the sentence; the note may be empty
+  foot={<EndSession />}      // optional: stands at the card's foot
 />
 ```
 
@@ -38,7 +39,7 @@ is given a sentence and a mode, and reports an answer.
   and tests can listen without a speaker. `speed` (1 or 0.75) is the speed of sound that plays by
   itself; it takes the stored `audioSpeed` setting.
 - `patternHref` says where a pattern's page is; the default is `#/patterns/<id>`. With
-  `onPattern`, a pattern link (a part's or a note's) calls it instead of being followed: Today opens
+  `onPattern`, a pattern link (a part's or a note's) calls it instead of being followed: Learn opens
   the pattern in a panel over the card, so the card stays as it is (`docs/today.md`). `paused`
   turns the card's keys off meanwhile.
 - `quiet` and `revealed` let the host bring a card back as it was left: no sound on opening
@@ -47,12 +48,12 @@ is given a sentence and a mode, and reports an answer.
   recording, which are not kept.
 - The card (`article`) can take the focus (`tabindex="-1"`), so the host can move the focus to a
   new card.
-- `heading` is what the host puts above the card. Today puts the unit and ladder there,
+- `heading` is what the host puts under the mode's name. Learn puts the unit and ladder there,
   "Unit 6 · Toit · Restoranis", and on a new ladder's first new sentence the ladder's title as a
   small heading under "New ladder" (`docs/today.md`).
-- `marked` are the words new in the course (`docs/today.md` says which). Each is tinted and
-  underlined with a solid line (other words have a dotted one), and named "<word>, new" to a
-  screen reader; the hint under the sentence adds "New is marked." Today passes them for a new
+- `marked` are the words new in the course (`docs/today.md` says which). Each stands on yellow (with
+  a double line where the system picks the colours), and is named "<word>, new" to a
+  screen reader; the hint under the sentence adds "New is marked." Learn passes them for a new
   sentence only, never for a review.
 
 ## The three modes
@@ -60,15 +61,17 @@ is given a sentence and a mode, and reports an answer.
 | | Before the answer | After |
 |---|---|---|
 | **Read** | The Estonian large, the English below, the sound plays once, the grade buttons | (nothing to reveal) |
-| **Listen** | The sound plays; Replay and 0.75×; the text is hidden, with "Listen and try to understand it. Then show the text." | Show text: Estonian, English, parts, grade buttons |
+| **Listen** | The sound plays; Replay and Slow; the text is hidden, with "Listen and try to understand it. Then show the text." | Show text: Estonian, English, parts, grade buttons |
 | **Recall** | The English; a field to type the Estonian, or say it aloud and Show answer (Enter on the empty field); Hold to speak | The Estonian, the letter-by-letter comparison, your recording if you made one, then the sound (once), grade buttons |
 
-- **Tapping a word** opens its parts under the sentence: its key forms ("Key forms: kool, kooli,
+- **Replay**, **Slow** (0.75×) and **Hold to speak** are three tiles, each an icon and a word.
+- **Tapping a word** underlines it in blue and opens its parts under the sentence: its key forms ("Key forms: kool, kooli,
   kooli"; a verb's "käima, käia, käin"; a word's own where its base has two senses, `koorega`:
   "koor, koore, koort"), or the base (`kool`) for a word that has none (an
   adverb, a pronoun, a name: `docs/content.md`); each part with its meaning (`kooli = school`,
   `-s = in (inessive)`), a part's note (irregular), and whether the word is a name or sits in a
-  fixed phrase. Tapping again closes it. Words are real buttons (44px).
+  fixed phrase. Tapping again closes it. Words are real buttons, as wide as their letters, with an invisible
+  44px box; the line "Tap any word to see its parts." says so in place of an underline.
 - **Each labelled part links to its pattern**: the meaning (`in (inessive)`) is a link, 44px
   tall, to the pattern page that explains the part, named "in (inessive), pattern: In, at" to a
   screen reader. The pattern goes by the part's case first, then its mood or tense, then number
@@ -86,18 +89,16 @@ is given a sentence and a mode, and reports an answer.
   phone may be on silent while the desk is not. Listen always plays; Recall plays after the answer
   shows, unless off. A browser that holds the sound back, or a file that won't play, is said so on
   the card, and Replay tries again.
-- **Speak** (see below) sits with the sound buttons; before a Recall answer it is there alone.
+- **Speak** (see below) sits with the sounds; before a Recall answer it is there alone.
 - **With no audio file** for the sentence the card says "There is no sound for this sentence
   yet." and works without it: Replay is off, and Listen shows the text at once, since there is
   nothing to listen to.
-- **Grade buttons** say only Again, Good and Easy (and their keys), in every mode: no days or
-  weeks, which read as a promise. Help says how sentences come back (`docs/help.md`).
+- **Grade buttons**, under "How did it go?", say Again, Good and Easy (and their keys) and what each
+  means in this mode (`GRADE_HELP`, the table in `docs/help.md`), so a misread Good does not move
+  sentences on too fast. On a phone they stand at the bottom, in reach of the thumb. No days or weeks, which read as a promise. Help says how sentences come back (`docs/help.md`).
   After a Recall check the likely grade is outlined: Good for an exact match, another right wording, or one that only lacks ä, õ, ö, ü marks (the slip is named; a phone keyboard may not have them), Again otherwise. The learner may choose any.
-- **Under the grade buttons**, one line says what the grades mean in this mode (Read: "Again:
-  didn't follow it · Good: understood it with the help · Easy: knew it already"; Listen: "Good:
-  understood it before seeing the text"; Recall: "Good: said or wrote it right"), so a misread
-  Good does not move sentences on too fast (`docs/help.md`).
-- **Flag**: "Flag this sentence" opens a note field; "Send flag" calls `onFlag`. It is always
+- **Flag**: the flag at the top of the card ("Flag this sentence" to a screen reader) opens a note
+  field, and closes it again; "Send flag" calls `onFlag`. It is always
   available, in every mode and before the answer.
 
 ## Speak: record and compare

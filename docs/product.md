@@ -26,10 +26,10 @@ content to B1 ships inside it.
 ## What is in
 
 **Learning (daily)**
-- Today: one button (`docs/today.md`). Due reviews first, at most 100 a session, then the day's
+- Learn: one blue card with the day and one button (`docs/today.md`). Due reviews first, at most 100 a session, then the day's
   new sentences (10 a day to start, held back while more than 100 reviews are due), with about how
   long it takes.
-- A first-run intro and a Help page explain the method, the grades and the keys (`docs/help.md`).
+- A first-run intro and the Help tab explain the method, the grades and the keys (`docs/help.md`).
 - Sentence card in three modes: Read (text + audio + parts), Listen (audio first, then text),
   Recall (English shown; say or type the Estonian; typed answers are compared letter by letter,
   missing ä/õ/ö/ü marked).
@@ -51,12 +51,13 @@ content to B1 ships inside it.
   claim, and a review by a separate content reviewer.
 
 **Running it**
-- Works on a phone and at a desk, installable to the home screen. One visit downloads the whole
+- Works on a phone (four tabs at the bottom) and at a desk (the same four at the side), light and
+  dark, looking as agreed in `docs/look/`; installable to the home screen. One visit downloads the whole
   course, content and audio (about 50 MB), so all of it works offline. New versions apply by
   themselves on opening, never during a session (`docs/offline.md`).
 - A static site on Cloudflare Pages: no backend, no login. Anyone with the link can use it; each
   browser keeps its own progress and settings. Export saves progress to a dated file (for example
-  in iCloud Drive) and Import merges such a file from another device, both in Settings; Today
+  in iCloud Drive) and Import merges such a file from another device, both in Settings; Learn
   reminds after 14 days without an export (`docs/progress.md`).
 - Every command runs through mise: `./redel <task>`.
 
@@ -72,7 +73,7 @@ content to B1 ships inside it.
 - The citizenship (constitution) exam, and anything past B1.
 - **The exam lab, for now:** exam-format reading and listening tasks, the Harno sample made
   interactive, mock papers, the writing and speaking labs, the full mock exam. Kept on the board
-  (epic "Exam lab") for later, so the bottom navigation has no Exam tab. Until then, exam
+  (epic "Exam lab") for later, so there is no Exam tab. Until then, exam
   practice uses the Harno sample in `exam-materials/harno/` and Claude sessions.
 
 ## Build order
