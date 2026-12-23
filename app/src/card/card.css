@@ -188,7 +188,7 @@ kbd {
 .word--new {
   border-bottom: 2px solid var(--text);
   border-radius: 4px 4px 0 0;
-  background: var(--new-bg);
+  background: var(--highlight);
 }
 
 .word[aria-expanded="true"] {

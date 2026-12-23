@@ -175,7 +175,7 @@ function StoryText(props: StoryScreenProps & { sentences: readonly Sentence[] })
       <div class="story-controls">
         <button
           type="button"
-          class="btn btn--primary"
+          class="button button--primary"
           disabled={tracks.length === 0}
           onClick={toggle}
         >
@@ -186,12 +186,12 @@ function StoryText(props: StoryScreenProps & { sentences: readonly Sentence[] })
               : "Play"}{" "}
           <kbd>space</kbd>
         </button>
-        <button type="button" class="btn" disabled={tracks.length === 0} onClick={restart}>
+        <button type="button" class="button" disabled={tracks.length === 0} onClick={restart}>
           From the start <kbd>r</kbd>
         </button>
         <button
           type="button"
-          class="btn"
+          class="button"
           aria-pressed={english}
           onClick={() => {
             setEnglish(!english);

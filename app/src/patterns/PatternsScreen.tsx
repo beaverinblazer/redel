@@ -275,7 +275,7 @@ function PatternPage(props: PatternsScreenProps) {
       {!all && sentenceIds.length > FIRST_SENTENCES && (
         <button
           type="button"
-          class="btn show-all"
+          class="button show-all"
           onClick={() => {
             setAll(true);
           }}

@@ -171,25 +171,20 @@ describe("the Home Screen step", () => {
 });
 
 describe("Help", () => {
-  it("opens from the Today header", () => {
-    open(appStorage());
-    expect(screen.getByRole("link", { name: "Help" }).getAttribute("href")).toBe("#/help");
+  it("is a tab of its own, with no Back", () => {
     location.hash = "#/help";
-    cleanup();
     open(appStorage());
     expect(heading()).toBe("Help");
+    expect(screen.getByRole("link", { name: "Help" }).getAttribute("aria-current")).toBe("page");
+    expect(screen.queryByRole("link", { name: /^Back to/ })).toBeNull();
   });
 
   it("opens from Settings", () => {
     location.hash = "#/settings";
     open(appStorage());
-    expect(screen.getByRole("link", { name: /Help/ }).getAttribute("href")).toBe("#/help");
-  });
-
-  it("keeps Learn as the current tab, like Settings", () => {
-    location.hash = "#/help";
-    open(appStorage());
-    expect(screen.getByRole("link", { name: "Learn" }).getAttribute("aria-current")).toBe("page");
+    expect(screen.getByRole("link", { name: /how Redel works/ }).getAttribute("href")).toBe(
+      "#/help",
+    );
   });
 
   it("covers the method, grades, keys, backup, offline, flags and exam practice", () => {

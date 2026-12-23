@@ -1,38 +1,34 @@
 import { LADDER_ID, UNIT_ID } from "./content/schema";
 
+/** The four tabs, in order. */
 export const SCREENS = [
   { id: "today", label: "Learn" },
   { id: "patterns", label: "Patterns" },
   { id: "progress", label: "Progress" },
+  { id: "help", label: "Help" },
 ] as const;
 
-/** Settings is reached from Learn, not from the bottom navigation. */
+export type TabId = (typeof SCREENS)[number]["id"];
+
+/** Settings is reached from Learn, not from the tabs. */
 export const SETTINGS_SCREEN = { id: "settings", label: "Settings" } as const;
 
-/** Help is reached from Learn and Settings, not from the bottom navigation. */
-export const HELP_SCREEN = { id: "help", label: "Help" } as const;
-
-/** Grammar at a glance is reached from Patterns and Help; Patterns stays lit in the navigation. */
+/** Grammar at a glance is reached from Patterns and Help; Patterns stays lit in the tabs. */
 export const GRAMMAR_SCREEN = { id: "grammar", label: "Grammar at a glance" } as const;
 
 /** A story, read as one text: reached from Learn and Progress, `#/story/u06-l17`. */
 export const STORY_SCREEN = { id: "story", label: "Story" } as const;
 
 export type ScreenId =
-  | (typeof SCREENS)[number]["id"]
-  | typeof SETTINGS_SCREEN.id
-  | typeof HELP_SCREEN.id
-  | typeof GRAMMAR_SCREEN.id
-  | typeof STORY_SCREEN.id;
+  TabId | typeof SETTINGS_SCREEN.id | typeof GRAMMAR_SCREEN.id | typeof STORY_SCREEN.id;
 
 /** The screen a location hash names (`#/patterns/case-where` names Patterns); Learn when none. */
 export function screenFromHash(hash: string): ScreenId {
   const id = hash.replace(/^#\/?/, "").split("/")[0];
   if (id === STORY_SCREEN.id && storyIdFromHash(hash) === undefined) return "today";
   return (
-    [...SCREENS, SETTINGS_SCREEN, HELP_SCREEN, STORY_SCREEN, GRAMMAR_SCREEN].find(
-      (s) => s.id === id,
-    )?.id ?? "today"
+    [...SCREENS, SETTINGS_SCREEN, STORY_SCREEN, GRAMMAR_SCREEN].find((s) => s.id === id)?.id ??
+    "today"
   );
 }
 

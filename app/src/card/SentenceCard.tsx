@@ -220,7 +220,7 @@ function Card(props: SentenceCardProps) {
       <div class="card-row">
         <button
           type="button"
-          class="btn"
+          class="button"
           disabled={url === undefined}
           onClick={() => {
             play(1);
@@ -230,7 +230,7 @@ function Card(props: SentenceCardProps) {
         </button>
         <button
           type="button"
-          class="btn"
+          class="button"
           disabled={url === undefined}
           onClick={() => {
             play(0.75);
@@ -290,12 +290,12 @@ function Card(props: SentenceCardProps) {
             }}
           />
           <div class="card-row">
-            <button type="submit" class="btn btn--primary" disabled={typed.trim() === ""}>
+            <button type="submit" class="button button--primary" disabled={typed.trim() === ""}>
               Check
             </button>
             <button
               type="button"
-              class="btn"
+              class="button"
               onClick={() => {
                 reveal();
               }}
@@ -314,7 +314,7 @@ function Card(props: SentenceCardProps) {
       {mode === "listen" && !revealed && (
         <button
           type="button"
-          class="btn btn--primary"
+          class="button button--primary"
           onClick={() => {
             reveal();
           }}
@@ -409,7 +409,7 @@ function Card(props: SentenceCardProps) {
         {flag === "closed" && (
           <button
             type="button"
-            class="btn btn--quiet"
+            class="button button--quiet"
             onClick={() => {
               setFlag("open");
             }}
@@ -436,12 +436,12 @@ function Card(props: SentenceCardProps) {
               }}
             />
             <div class="card-row">
-              <button type="submit" class="btn btn--primary">
+              <button type="submit" class="button button--primary">
                 Send flag
               </button>
               <button
                 type="button"
-                class="btn"
+                class="button"
                 onClick={() => {
                   setFlag("closed");
                 }}
