@@ -32,13 +32,16 @@ them.
 
 | In `app/dist/` | Name | Changes |
 | --- | --- | --- |
-| `index.html`, `manifest.webmanifest`, `icons/*` | fixed | in place |
+| `index.html` (names the version for people), `manifest.webmanifest`, `icons/*` | fixed | in place |
 | `sw.js` | fixed | in place, whenever anything in the build or the audio list does |
 | `assets/*` (the app's code, CSS, one chunk per unit) | content hash in the name | never; new content is a new name |
 | `audio/*.mp3` | hash of voice, speed and text | never; a new sound is a new name |
 
-There is no separate version file: **the version is inside `sw.js`**, with the offline manifest
+There is no separate version file: **the version that decides is inside `sw.js`**, with the offline manifest
 (the list of the build's files and of every sentence's and Sounds word's audio, made from the content at build time).
+What Help calls the version, "412 · 23 December 2026", is in the page, made from git by the build
+(`docs/feedback.md`); the page counts towards the one in `sw.js`, so a release under a new name is
+always a new version.
 So `sw.js` must never be served from a cache, and `assets/*` and `audio/*` may be cached for good.
 
 ## The service worker
@@ -67,7 +70,8 @@ download goes on during a session and on other screens. It never holds up study.
 **Updates apply by themselves.** The app looks for a new build when it opens and each time it comes
 back to the screen. A new one installs beside the running one (copying the unchanged `assets/*`
 from the old cache), and the app switches to it and reloads as soon as no session, summary or
-story page is on screen. While one is installing, Start says "Updating…", for at most 10 seconds
+story page is on screen, and no message to us is half written or on its way
+(`app/src/pwa/hold.ts`). While one is installing, Start says "Updating…", for at most 10 seconds
 (`UPDATE_WAIT_MS`); a learner who starts after that studies on the old version, and the switch
 waits for the session to end. On switching, the old version's files and the audio no sentence uses
 are removed, and only the new audio downloads.

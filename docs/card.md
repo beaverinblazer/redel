@@ -99,9 +99,14 @@ is given a sentence and a mode, and reports an answer.
   After a Recall check the likely grade is outlined: Good for an exact match, another right wording, or one that only lacks ä, õ, ö, ü marks (the slip is named; a phone keyboard may not have them), Again otherwise. The learner may choose any.
 - **A word keeps the punctuation that touches it** on its line (`SentenceWords.tsx`, shared with the lists
   and the story page).
-- **Flag**: the flag at the top of the card ("Flag this sentence" to a screen reader) opens a note
-  field, and closes it again; "Send flag" calls `onFlag`. It is always
-  available, in every mode and before the answer.
+- **Flag**: the flag at the top of the card opens a note field, and closes it again; "Save flag"
+  calls `onFlag`. It is always available, in every mode and before the answer. A flag stays on the
+  device, and the card says so.
+- **Report a problem** opens with the flag, under its note field, and stays after "Save flag". It
+  holds the feedback form about this sentence (`docs/feedback.md`), says that a report is sent and
+  that anybody can read it, and does not show the sentence before the answer does. Closing the flag
+  keeps its unsent words; the next card has a form of its own. To a screen reader the flag is "Flag
+  or report this sentence", or "Flag this sentence" while feedback is switched off.
 
 ## Speak: record and compare
 
@@ -169,7 +174,7 @@ letters right.
 | r | Replay (in Recall, after the answer shows) |
 | s (hold) | Record; let go to hear yourself, then the voice (in Recall before the answer, heard when it shows) |
 
-Keys belong to a text field while the learner types in it (the Recall answer, the flag note); a
-checkbox is not a text field, so 1/2/3 and r work with it focused. Space belongs to a focused
+Keys belong to a text field while the learner types in it (the Recall answer, the flag note), and
+to everything in an open report; a checkbox is not a text field, so 1/2/3 and r work with it focused. Space belongs to a focused
 grade button, the sound checkbox or the flag form. Keys with ctrl, cmd or alt are left to
 the browser. On a touch screen the key hints are hidden. Recall opens with the field focused.

@@ -1,6 +1,9 @@
 import { render } from "preact";
 import { App } from "./App";
+import { sendTo } from "./feedback/send";
+import { COFFEE_ADDRESS, SERVICE, STAND_IN_ADDRESS, TAKES_FEEDBACK } from "./feedback/setting";
 import { downloadWatch, installOffer, updateWatch } from "./pwa/offers";
+import { versionName } from "./pwa/version";
 import "./tokens.css";
 import "./app.css";
 
@@ -28,6 +31,19 @@ if (standalone && "storage" in navigator) void navigator.storage.persist();
 
 const download = worker ? downloadWatch(navigator.serviceWorker) : undefined;
 
+// What is tried out on the dev server makes no public issue.
+const service = import.meta.env.DEV ? { ...SERVICE, address: STAND_IN_ADDRESS } : SERVICE;
+const feedback = TAKES_FEEDBACK ? sendTo(service, versionName) : undefined;
+
 // The text served for readers without JavaScript makes room for the app.
 root.replaceChildren();
-render(<App install={install} update={update} download={download} />, root);
+render(
+  <App
+    install={install}
+    update={update}
+    download={download}
+    feedback={feedback}
+    coffee={COFFEE_ADDRESS}
+  />,
+  root,
+);

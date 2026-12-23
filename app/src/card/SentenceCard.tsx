@@ -1,5 +1,5 @@
 import type { ComponentChildren } from "preact";
-import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import type { KeyForms, Pattern, Sentence, Word } from "../content/schema.ts";
 import { Icon } from "../look/Icon.tsx";
 import type { Grade, Mode, Schedule } from "../srs/schedule.ts";
@@ -9,6 +9,7 @@ import {
   type AudioPlayer,
   type AudioUrl,
 } from "./audio.ts";
+import { FeedbackTo, ReportProblem } from "../feedback/Feedback.tsx";
 import { compareAnswer, describeSlips, type Cell, type Comparison } from "./compare.ts";
 import { partPattern } from "./partPattern.ts";
 import { loadAutoplay, saveAutoplay } from "./preferences.ts";
@@ -102,6 +103,7 @@ function Card(props: SentenceCardProps) {
   const [openWord, setOpenWord] = useState<number | undefined>(undefined);
   const [flag, setFlag] = useState<"closed" | "open" | "sent">("closed");
   const [flagNote, setFlagNote] = useState("");
+  const takesReports = useContext(FeedbackTo) !== undefined;
   const fieldRef = useRef<HTMLInputElement>(null);
   const changedAtRef = useRef(0);
   useLayoutEffect(() => {
@@ -298,7 +300,7 @@ function Card(props: SentenceCardProps) {
         <div class="card-flag">
           {flag === "sent" ? (
             <p class="card-note" role="status">
-              Flagged.<span class="unseen"> It is kept for a later fix.</span>
+              Flagged.<span class="unseen"> It is kept on this device for a later fix.</span>
             </p>
           ) : (
             <button
@@ -309,7 +311,10 @@ function Card(props: SentenceCardProps) {
                 setFlag(flag === "open" ? "closed" : "open");
               }}
             >
-              <Icon name="flag" label="Flag this sentence" />
+              <Icon
+                name="flag"
+                label={takesReports ? "Flag or report this sentence" : "Flag this sentence"}
+              />
             </button>
           )}
         </div>
@@ -323,6 +328,7 @@ function Card(props: SentenceCardProps) {
             setFlag("sent");
           }}
         >
+          <p class="card-note">A flag stays on this device and is sent nowhere.</p>
           <label for="card-flag-note">What looks wrong? (optional)</label>
           <textarea
             id="card-flag-note"
@@ -335,7 +341,7 @@ function Card(props: SentenceCardProps) {
           />
           <div class="buttons">
             <button type="submit" class="button button--primary">
-              Send flag
+              Save flag
             </button>
             <button
               type="button"
@@ -348,6 +354,13 @@ function Card(props: SentenceCardProps) {
             </button>
           </div>
         </form>
+      )}
+      {/* Folded away with the flag and not taken out, or its words would be lost. */}
+      {takesReports && (
+        <div class="card-report surface" tabIndex={-1} hidden={flag === "closed"}>
+          <p class="card-note">A report is sent to us, and anybody can read it.</p>
+          <ReportProblem about={{ kind: "sentence", id: sentence.id, title: sentence.et }} />
+        </div>
       )}
 
       {mode === "recall" && (
@@ -688,21 +701,23 @@ const NOT_TEXT = new Set([
   "image",
 ]);
 
-/** True while the learner types into a field: keys belong to the field then. */
+/** True while the learner types into a field, or is in an open report: keys belong to it then. */
 export function isTyping(target: EventTarget | null): boolean {
   return (
     (target instanceof HTMLInputElement && !NOT_TEXT.has(target.type)) ||
     target instanceof HTMLTextAreaElement ||
     target instanceof HTMLSelectElement ||
-    (target instanceof HTMLElement && target.isContentEditable)
+    (target instanceof HTMLElement &&
+      (target.isContentEditable || target.closest(".report-inside, .card-report") !== null))
   );
 }
 
-/** Space belongs to the flag form, a focused grade button and a focused checkbox; elsewhere it is the card's key. */
+/** Space belongs to the flag form, the report, a focused grade button and a focused checkbox; elsewhere it is the card's key. */
 function leavesKeyToTarget(event: KeyboardEvent): boolean {
   const target = event.target;
   return (
     target instanceof HTMLElement &&
-    (target.closest(".card-flag") !== null || target.matches(".grade, input[type=checkbox]"))
+    (target.closest(".card-flag, .report") !== null ||
+      target.matches(".grade, input[type=checkbox]"))
   );
 }

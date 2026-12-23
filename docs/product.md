@@ -40,6 +40,9 @@ of content to B1 ships inside it.
 - Progress: where you are and when the course ends at your pace, sentences learned per unit and
   ladder, patterns met, words met and known, streak.
 - Flag a sentence that looks wrong; the flags are kept in progress for a later fix.
+- Give feedback, or report a problem with a sentence, a pattern or a story: a short form that makes
+  a public GitHub issue, with nothing about the learner in it (`docs/feedback.md`). Help has a
+  coffee link and the version.
 
 **Content (to B1)**
 - About 12 units following the B1 exam's topics (self and family, home, daily routine and work,

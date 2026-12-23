@@ -103,6 +103,8 @@ describe("touch targets", () => {
       "progress-view/progress-view.css": [".bar-line"],
       "settings/settings.css": ['.field input[type="number"]', ".choice"],
       "help/help.css": [".help-link", ".sounds-play"],
+      "feedback/feedback.css": [".message .kind", ".message .add"],
+      "feedback/offer.css": [".report .report-ask", ".coffee"],
     };
     for (const [file, selectors] of Object.entries(tapped))
       for (const one of selectors)

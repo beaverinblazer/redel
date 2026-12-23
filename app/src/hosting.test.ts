@@ -15,6 +15,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { hosting, HOSTING_DIR, smallPage } from "../plugins/hosting";
 import { MAX_PAGE_BYTES } from "../plugins/pageCheck";
 import { MAX_BYTES, siteProblems } from "../plugins/siteCheck";
+import { versionTag } from "../plugins/version";
 
 const PAGE = fileURLToPath(new URL("../index.html", import.meta.url));
 let root = "";
@@ -30,11 +31,14 @@ const edit = (file: string, from: string, to: string) => {
   writeFileSync(join(site(), file), text.replace(from, to));
 };
 
+/** The page as the build makes it, with its version. */
+const page = (tag: string) => readFileSync(PAGE, "utf8").replace(versionTag("dev"), tag);
+
 const HOST_FILES = ["_headers", "robots.txt", "sitemap.xml", "404.html", "share.png"];
 
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), "redel-site-"));
-  put("dist/index.html", smallPage(readFileSync(PAGE, "utf8")));
+  put("dist/index.html", smallPage(page(versionTag("412 · 23 December 2026"))));
   put("dist/sw.js", "worker");
   put("dist/assets/index-AbC_12-x.js", "app");
   put("docs/exam.md", "the exam");
@@ -101,6 +105,14 @@ describe("what may be published", () => {
     expect(readFileSync(join(site(), "index.html"), "utf8")).not.toContain("<!--");
   });
 
+  it.each(["dev", "without a number", "without a number · 23 December 2026"])(
+    "a page whose version is '%s' is refused",
+    (name) => {
+      put("dist/index.html", smallPage(page(versionTag(name))));
+      expect(problems()).toEqual(["index.html has no version: build from a whole git history"]);
+    },
+  );
+
   it("no file is over the host's size limit", () => {
     put("dist/big.bin", Buffer.alloc(MAX_BYTES + 1));
     expect(problems()).toEqual(["too large: big.bin"]);
@@ -109,7 +121,7 @@ describe("what may be published", () => {
 
 describe("the page a search engine or a shared link reads", () => {
   /** One change to the page, and the one problem it makes. */
-  const page = (from: string, to: string, problem: string) => {
+  const change = (from: string, to: string, problem: string) => {
     edit("index.html", from, to);
     expect(problems()).toEqual([`index.html: ${problem}`]);
   };
@@ -135,7 +147,7 @@ describe("the page a search engine or a shared link reads", () => {
   });
 
   it("no tag asks search engines not to list it", () => {
-    page("<title>", '<meta name="robots" content="noindex" /><title>', "asks not to be listed");
+    change("<title>", '<meta name="robots" content="noindex" /><title>', "asks not to be listed");
   });
 
   it("the not-found page stays out of a search", () => {
@@ -144,11 +156,11 @@ describe("the page a search engine or a shared link reads", () => {
   });
 
   it("the canonical address is the new one", () => {
-    page('rel="canonical" href="https://redel', 'rel="canonical" href="https://old', CANONICAL);
+    change('rel="canonical" href="https://redel', 'rel="canonical" href="https://old', CANONICAL);
   });
 
   it("there is one canonical address, not two", () => {
-    page("<title>", '<link rel="canonical" href="https://a.example/" /><title>', CANONICAL);
+    change("<title>", '<link rel="canonical" href="https://a.example/" /><title>', CANONICAL);
   });
 
   it.each(["index.html", "robots.txt", "manifest.webmanifest"])(
@@ -226,7 +238,7 @@ describe("the page a search engine or a shared link reads", () => {
   });
 
   it("the JSON-LD describes the app in the page's words", () => {
-    page(
+    change(
       '"description": "Learn',
       '"description": "The best way to learn',
       "its JSON-LD describes the app in other words than the page",
@@ -234,11 +246,11 @@ describe("the page a search engine or a shared link reads", () => {
   });
 
   it("the served page has a heading without JavaScript", () => {
-    page("<h1>Learn Estonian", "<h1>Learn", "serves no heading");
+    change("<h1>Learn Estonian", "<h1>Learn", "serves no heading");
   });
 
   it("the served text says what it teaches, that it is free and needs no account", () => {
-    page(
+    change(
       "There is no account",
       "There is one account",
       'its served text does not say "no account"',
@@ -246,12 +258,12 @@ describe("the page a search engine or a shared link reads", () => {
   });
 
   it("the served text is never drawn where the app runs", () => {
-    page('className = "js"', 'className = ""', "its served text would flash before the app");
+    change('className = "js"', 'className = ""', "its served text would flash before the app");
   });
 
   it("nothing is loaded from another site", () => {
     const script = '<script src="https://stats.example/x.js">';
-    page("<title>", `${script}</script><title>`, `loads from another site: ${script}`);
+    change("<title>", `${script}</script><title>`, `loads from another site: ${script}`);
   });
 
   it("the page stays within 1 kB compressed of what it was", () => {

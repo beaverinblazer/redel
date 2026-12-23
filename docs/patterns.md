@@ -33,6 +33,9 @@ the English, a Play button when the sentence has audio, its notes, and a link to
 uses. An unknown id says so. Back at the top returns to where the page was opened from: the
 session's card, Patterns, Grammar at a glance, another pattern (`docs/today.md`, Back).
 
+At its end, "Report a problem" opens the feedback form about this pattern (`docs/feedback.md`). It
+is on the page, not in the panel over a card, where Escape would take the words away.
+
 ## The pattern panel
 
 A pattern link on a session's card (a part's meaning, or a note) does not leave the card: the

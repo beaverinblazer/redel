@@ -9,8 +9,9 @@ deploys; that would be a new project.
 The Pages project is called `redelapp`: Wrangler needs that name to publish. A project also has
 an address of its own at `pages.dev`, and it is where Redel was before. It goes on serving the
 same app, since browsers keep progress per address and some have theirs there. Nothing links to
-it and nothing redirects from it (`check:site` refuses a `_redirects` file); Learn says there, in one line that can be put away, where the
-app's home is and that Export and Import bring the progress along (`app/src/pwa/Moved.tsx`).
+it and nothing redirects from it (`check:site` refuses a `_redirects` file); Learn says there, in
+one line that can be put away, where the app's home is and that Export and Import bring the
+progress along (`app/src/pwa/Moved.tsx`).
 
 ## Setting it up again
 
@@ -54,8 +55,9 @@ Cloudflare, whatever the git branch is.
 
 Only `app/dist`. `check:site` (also part of `./redel check`) refuses a build that holds anything
 from `docs/` or `exam-materials/`, by name or contents, lacks one of the host's files
-(`app/hosting/`), breaks a rule of [Found in a search](#found-in-a-search), or breaks the free
-plan's limits (20,000 files, 25 MiB each).
+(`app/hosting/`) or a version made from a whole git history (`docs/feedback.md`), breaks a rule of
+[Found in a search](#found-in-a-search), or breaks the free plan's limits (20,000 files, 25 MiB
+each).
 
 ## Headers
 
@@ -69,7 +71,8 @@ plan's limits (20,000 files, 25 MiB each).
 Everything else has Pages' default, checked with the server on each use. The 404 page makes a
 missing file a 404 instead of the app's page.
 
-No header keeps search engines away.
+No header keeps search engines away. There is no content security policy. One that is ever added
+must let the app connect to the feedback service (`connect-src https://bugdrop.neonwatty.workers.dev`).
 
 Pages answers a byte-range request with the whole file (200). The service worker cuts ranges from
 its stored copy.

@@ -3,10 +3,10 @@ import { z } from "zod";
 import { HOME } from "../src/home.ts";
 
 /**
- * Compressed. The page was 445 bytes before it had anything for a search engine to read, and the
- * first load may grow by 1 kB; the app's line at the old address takes 200 of that.
+ * Compressed. The page is 512 bytes with its version and nothing for a search engine to read, and
+ * the first load may grow by 1 kB for that; the app's line at the old address takes 240 of it.
  */
-export const MAX_PAGE_BYTES = 445 + 795;
+export const MAX_PAGE_BYTES = 512 + 760;
 /** The picture of a shared link, as Open Graph and X show it. */
 export const SHARE_PICTURE = "share.png";
 export const SHARE_SIZE = [1200, 630] as const;
