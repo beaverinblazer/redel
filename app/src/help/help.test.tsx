@@ -187,7 +187,7 @@ describe("Help", () => {
     );
   });
 
-  it("covers the method, grades, keys, backup, offline, flags and exam practice", () => {
+  it("covers the method, grades, keys, backup, offline, flags, exam practice and what is sent", () => {
     location.hash = "#/help";
     open(appStorage());
     const topics = within(screen.getByRole("navigation", { name: "Help topics" }))
@@ -203,6 +203,7 @@ describe("Help", () => {
       "Offline",
       "Flagging a sentence",
       "Exam practice",
+      "What is sent",
     ]);
     for (const section of HELP_SECTIONS)
       expect(screen.getByRole("region", { name: section.title })).toBeTruthy();

@@ -603,25 +603,25 @@ describe("the sound checkbox", () => {
 });
 
 describe("Flag", () => {
-  it("sends the note and then says it is flagged", () => {
+  it("keeps the note and then says it is flagged", () => {
     show("read");
     fireEvent.click(button("Flag this sentence"));
     fireEvent.input(screen.getByLabelText(/What looks wrong/), {
       target: { value: "  odd word order " },
     });
-    fireEvent.click(button("Send flag"));
+    fireEvent.click(button("Save flag"));
     expect(onFlag).toHaveBeenCalledWith("odd word order");
-    expect(screen.getByText("Flagged. It is kept for a later fix.")).toBeTruthy();
+    expect(screen.getByText("Flagged. It is kept on this device for a later fix.")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Flag this sentence" })).toBeNull();
   });
 
-  it("can be sent with no note, and cancelled", () => {
+  it("can be kept with no note, and cancelled", () => {
     show("read");
     fireEvent.click(button("Flag this sentence"));
     fireEvent.click(button("Cancel"));
     expect(onFlag).not.toHaveBeenCalled();
     fireEvent.click(button("Flag this sentence"));
-    fireEvent.click(button("Send flag"));
+    fireEvent.click(button("Save flag"));
     expect(onFlag).toHaveBeenCalledWith("");
   });
 
@@ -638,7 +638,7 @@ describe("Flag", () => {
     fireEvent.click(button("Flag this sentence"));
     const note = screen.getByLabelText(/What looks wrong/);
     for (const k of [" ", "1", "2", "3", "r"]) fireEvent.keyDown(note, { key: k });
-    const send = button("Send flag");
+    const send = button("Save flag");
     fireEvent.keyDown(send, { key: " " });
     expect(onGrade).not.toHaveBeenCalled();
     expect(player.played).toHaveLength(1);

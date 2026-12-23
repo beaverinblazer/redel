@@ -1,4 +1,10 @@
-import { patternIdFromHash, progressUnitFromHash, screenFromHash } from "./screens";
+import {
+  HELP_PAGES,
+  helpPageFromHash,
+  patternIdFromHash,
+  progressUnitFromHash,
+  screenFromHash,
+} from "./screens";
 
 /** Where a Back link goes, and the name of that place. */
 export interface Back {
@@ -17,7 +23,7 @@ const normal = (hash: string) => (hash === "" || hash === "#" || hash === "#/" ?
 /** The page a hash shows: Help's topics are one page, so moving between them is not a step. */
 function pageOf(hash: string): string {
   const h = normal(hash);
-  if (screenFromHash(h) === "help") return h === "#/help/sounds" ? "help/sounds" : "help";
+  if (screenFromHash(h) === "help") return `help/${helpPageFromHash(h) ?? ""}`;
   return h;
 }
 
@@ -40,8 +46,10 @@ export function placeName(hash: string): string {
       return "Story";
     case "settings":
       return "Settings";
-    case "help":
-      return pageOf(h) === "help/sounds" ? "Sounds" : "Help";
+    case "help": {
+      const page = helpPageFromHash(h);
+      return page === undefined ? "Help" : HELP_PAGES[page];
+    }
   }
 }
 
@@ -55,7 +63,7 @@ export function fallbackFor(hash: string): string {
     case "progress":
       return "#/progress";
     case "help":
-      return pageOf(h) === "help/sounds" ? "#/help" : "#/today";
+      return helpPageFromHash(h) === undefined ? "#/today" : "#/help";
     default:
       return "#/today";
   }

@@ -6,6 +6,7 @@ import type { Curriculum } from "../content/load";
 import { UnitName } from "../content/UnitName";
 import { Diagram } from "../diagrams/Diagram";
 import type { Pattern } from "../content/schema";
+import { ReportProblem } from "../feedback/Feedback";
 import type { Progress } from "../progress/schema";
 import { Details } from "./Details";
 import { notYetByUnit, summarisePatterns, type PatternSummary } from "./learned";
@@ -283,6 +284,7 @@ function PatternPage(props: PatternsScreenProps) {
           Show all {plural(sentenceIds.length, "sentence", "sentences")}
         </button>
       )}
+      <ReportProblem about={{ kind: "pattern", id: pattern.id, title: pattern.title }} />
     </>
   );
 }

@@ -49,7 +49,7 @@ export const tooLong = (over: number) =>
 
 /** `what` is the thing it is about, where that goes with it. */
 export const whatIsSent = (what: string | undefined) =>
-  `What is sent: your choice above, your words, your files${what === undefined ? "" : `, which ${what} it is about`} and the app’s version. Nothing about you, your answers or your progress.`;
+  `What is sent: your choice above, your words, your files${what === undefined ? "" : `, which ${what} it is about`} and the app’s version. Nothing about you, your answers, your progress or your recordings.`;
 export const HOW_IT_GOES =
   "It goes through the BugDrop service to GitHub. Please leave out names, addresses and other personal data, in your files too. You need no account, so we can’t write back.";
 /** Beside Send, the last thing read before it. Another app's repository may not be public. */

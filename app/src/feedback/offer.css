@@ -1,0 +1,38 @@
+/* Where feedback and the coffee link are offered. "Report a problem" stands on cards and pages with
+   looks of their own, so its rules name .report as well. */
+.report {
+  color: var(--muted);
+  font-size: var(--text-small);
+  overflow-wrap: anywhere;
+}
+
+/* A block that keeps the arrow which says that it opens. */
+.report .report-ask {
+  display: list-item;
+  width: fit-content;
+  min-height: var(--touch);
+  padding: 12px 0;
+  cursor: pointer;
+}
+
+.report .report-ask:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.report .report-inside:focus {
+  outline: none;
+}
+
+.give-feedback {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.coffee {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  color: var(--accent);
+}

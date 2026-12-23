@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "preact/hooks";
+import { useCallback, useContext, useEffect, useRef, useState } from "preact/hooks";
 import { backFor, CARD_HASH, nextTrail, type Back } from "./back";
 import { content as bundledContent } from "./content/bundled";
 import type { Curriculum } from "./content/load";
@@ -8,10 +8,14 @@ import type { KeyValueStorage } from "./progress/store";
 import { deviceId } from "./progress/store";
 import { BackupReminder } from "./backup/BackupReminder";
 import { saveFile, type SaveFile } from "./backup/saveFile";
+import { CoffeeAt } from "./feedback/Coffee";
+import { FeedbackTo, GiveFeedback } from "./feedback/Feedback";
+import type { Send } from "./feedback/send";
 import { HelpScreen, helpTopicFromHash } from "./help/HelpScreen";
 import { Intro } from "./help/Intro";
 import { SoundsPage } from "./help/SoundsPage";
 import { hasSeenIntro, markIntroSeen, needsHomeScreen } from "./help/first-run";
+import { HoldUpdates } from "./pwa/hold";
 import { InstallHint } from "./pwa/InstallHint";
 import { OfflineStatus } from "./pwa/OfflineStatus";
 import { Icon } from "./look/Icon";
@@ -24,6 +28,7 @@ import { ProgressScreen } from "./progress-view/ProgressScreen";
 import { UnitScreen } from "./progress-view/UnitScreen";
 import {
   SCREENS,
+  helpPageFromHash,
   patternIdFromHash,
   progressUnitFromHash,
   screenFromHash,
@@ -48,6 +53,10 @@ export interface AppProps {
   download?: DownloadWatch | undefined;
   /** Hands the learner a file; the browser's download or share by default. */
   save?: SaveFile;
+  /** Takes a message to us; without it the app offers no feedback. */
+  feedback?: Send | undefined;
+  /** Where the coffee link leads; without it there is none. */
+  coffee?: string;
 }
 
 const systemClock: Clock = () => new Date();
@@ -77,7 +86,27 @@ function Tabs({ lit }: { lit: TabId }) {
   );
 }
 
-export function App({
+/** The app, with what any of its screens may use: feedback, the coffee link, a hold on updates. */
+export function App({ feedback, coffee = "", ...props }: AppProps) {
+  const [holds, setHolds] = useState(0);
+  const hold = useCallback(() => {
+    setHolds((n) => n + 1);
+    return () => {
+      setHolds((n) => n - 1);
+    };
+  }, []);
+  return (
+    <FeedbackTo.Provider value={feedback}>
+      <CoffeeAt.Provider value={coffee}>
+        <HoldUpdates.Provider value={hold}>
+          <Screens {...props} held={holds > 0} />
+        </HoldUpdates.Provider>
+      </CoffeeAt.Provider>
+    </FeedbackTo.Provider>
+  );
+}
+
+function Screens({
   storage = localStorage,
   clock = systemClock,
   content = bundledContent,
@@ -85,7 +114,8 @@ export function App({
   update,
   download,
   save = saveFile,
-}: AppProps) {
+  held,
+}: Omit<AppProps, "feedback" | "coffee"> & { held: boolean }) {
   const [hash, setHash] = useState(location.hash);
   const screen: ScreenId = screenFromHash(hash);
   // The places visited, for Back: it returns to where the learner came from.
@@ -112,8 +142,11 @@ export function App({
   const [source] = useState(() => ("load" in content ? content : wholeContent(content)));
   const loaded = useContent(source);
   const handle = useProgress(storage, clock);
-  // A story being read holds a new version back, as a session does.
-  const updating = useUpdate(update, inSession || screen === "story");
+  // A story being read and an unsent message hold a new version back, as a session does.
+  const updating = useUpdate(update, inSession || screen === "story" || held);
+  const takesFeedback = useContext(FeedbackTo) !== undefined;
+  const helpPage = helpPageFromHash(hash);
+  const isWriting = helpPage === "feedback" && takesFeedback;
   const downloaded = useDownload(download);
   const [device] = useState(() => deviceId(storage, () => crypto.randomUUID()));
   // Shown once on a device, over whatever screen opened; Help opens it again.
@@ -200,8 +233,9 @@ export function App({
             back={back}
           />
         )}
-        {screen === "help" && helpTopicFromHash(hash) === "sounds" && <SoundsPage back={back} />}
-        {screen === "help" && helpTopicFromHash(hash) !== "sounds" && (
+        {helpPage === "sounds" && <SoundsPage back={back} />}
+        {isWriting && <GiveFeedback back={back} />}
+        {screen === "help" && helpPage !== "sounds" && !isWriting && (
           <HelpScreen
             topic={helpTopicFromHash(hash)}
             onIntro={() => {

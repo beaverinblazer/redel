@@ -1,8 +1,11 @@
 import type { ComponentChildren } from "preact";
-import { useEffect } from "preact/hooks";
+import { useContext, useEffect } from "preact/hooks";
+import { Coffee, CoffeeAt } from "../feedback/Coffee";
+import { FeedbackRow, FeedbackTo } from "../feedback/Feedback";
 import type { IconName } from "../look/Icon";
 import { PageHead } from "../look/PageHead";
 import { Row, Rows } from "../look/Rows";
+import { versionName } from "../pwa/version";
 import { LadderPicture, ModesPicture } from "./pictures";
 import { INTERVAL_DAYS, RECALL_MAX_WORDS } from "../srs/rules";
 import "./help.css";
@@ -24,6 +27,48 @@ const KEYS: readonly (readonly [string, string])[] = [
   ["s (hold)", "Record yourself; let go to hear yourself, then the voice"],
   ["←  →  Esc", "In the intro: back, next, skip"],
 ];
+
+const FlagOrReport = () =>
+  useContext(FeedbackTo) === undefined ? null : (
+    <p>
+      To tell us, so that it can be put right for everybody, open <strong>Report a problem</strong>{" "}
+      under the flag instead. That is sent, and anybody can read it.
+    </p>
+  );
+
+function WhatIsSent() {
+  const takesFeedback = useContext(FeedbackTo) !== undefined;
+  const hasCoffee = useContext(CoffeeAt) !== "";
+  return (
+    <>
+      <p>
+        Redel has no accounts, no cookies and no statistics. Your progress and your flags stay in
+        this browser, and a recording of you is gone with its card.
+        {hasCoffee && " The coffee link opens somebody else’s website."}
+      </p>
+      {takesFeedback && (
+        <>
+          <p>
+            <strong>Give feedback</strong> and <strong>Report a problem</strong> send nothing until
+            you press Send. Then we get your words, your files, whether it is a problem, an idea or
+            a question, which sentence, pattern or story it is about, and the app’s version. There
+            is no name or address with it, so we can’t write back.
+          </p>
+          <p>
+            It goes to BugDrop, a service that makes a page of it in our public project at GitHub.
+            Anybody can read your words there, open your files and copy them. We can delete them,
+            but they may stay in GitHub’s history. So please send no personal data.
+          </p>
+          <p>
+            Place and camera data are taken out of a picture before it is sent. A video or a PDF
+            goes as it is. BugDrop sees your internet address and your kind of browser, as any
+            website does.
+          </p>
+        </>
+      )}
+    </>
+  );
+}
 
 /** Help's sections, in order. A new topic is one more entry here. */
 export const HELP_SECTIONS: readonly HelpSection[] = [
@@ -163,8 +208,8 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
     body: (
       <>
         <p>
-          Your progress lives only in this browser, on this device. Nothing is sent anywhere, and
-          there is no account.
+          Your progress lives only in this browser, on this device. It is sent nowhere, and there is
+          no account.
         </p>
         <p>
           In Settings, <strong>Export</strong> saves your progress to a dated file; keep it
@@ -178,6 +223,12 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
         <p>
           On iPhone, the Home Screen app keeps its own progress, apart from Safari&apos;s. Use one
           of them, or move between them with Export and Import.
+        </p>
+        <p>
+          Each address keeps its own progress too. Redel opens at{" "}
+          <a href="https://redel.beaverinblazer.site">https://redel.beaverinblazer.site</a> and at{" "}
+          <a href="https://redelapp.pages.dev">https://redelapp.pages.dev</a>: Export on one and
+          Import on the other take your progress across.
         </p>
       </>
     ),
@@ -205,11 +256,15 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
     title: "Flagging a sentence",
     icon: "flag",
     body: (
-      <p>
-        If a sentence, its English or its parts look wrong, tap <strong>Flag this sentence</strong>{" "}
-        on the card and say what, if you like. The flag is kept with your progress (and in your
-        backups) for a later fix. It does not change the sentence&apos;s schedule.
-      </p>
+      <>
+        <p>
+          If a sentence, its English or its parts look wrong, tap{" "}
+          <strong>Flag this sentence</strong> on the card and say what, if you like. The flag is
+          kept with your progress (and in your backups) for a later fix, and is sent nowhere. It
+          does not change the sentence&apos;s schedule.
+        </p>
+        <FlagOrReport />
+      </>
     ),
   },
   {
@@ -223,6 +278,12 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
         speaking in sessions with Claude.
       </p>
     ),
+  },
+  {
+    id: "privacy",
+    title: "What is sent",
+    icon: "lock",
+    body: <WhatIsSent />,
   },
 ];
 
@@ -270,6 +331,7 @@ export function HelpScreen({ onIntro, topic, sections = HELP_SECTIONS }: HelpScr
       </nav>
       <Rows>
         <Row icon="play" title="Show the intro again" onClick={onIntro} />
+        <FeedbackRow />
       </Rows>
       {sections.map((section) => (
         <section
@@ -282,6 +344,8 @@ export function HelpScreen({ onIntro, topic, sections = HELP_SECTIONS }: HelpScr
           {section.body}
         </section>
       ))}
+      <Coffee />
+      <p class="aside">Version {versionName()}</p>
     </div>
   );
 }

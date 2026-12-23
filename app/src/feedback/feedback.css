@@ -1,0 +1,167 @@
+/* The form for feedback. It stands on a page of its own, and folded on cards and pages with looks of
+   their own, so each rule names .message as well. */
+.message {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  /* A long file name breaks instead of widening the page. */
+  overflow-wrap: anywhere;
+}
+
+.message p {
+  margin: 0;
+}
+
+/* Under each other with large letters, before a word is broken. */
+.message .kinds {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.message .kind {
+  display: flex;
+  position: relative;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 5.5rem;
+  border: 2px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.message .kind:has(:checked) {
+  border-color: var(--accent);
+  background: var(--soft);
+}
+
+.message .kind .icon {
+  color: var(--accent);
+}
+
+/* All of its tile, so that a screen reader's touch finds it, and unseen. */
+.message .kind input,
+.message .add input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.message label {
+  color: var(--text);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.message textarea {
+  display: block;
+  width: 100%;
+  margin-top: var(--space-2);
+  border: 1.5px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: var(--space-3);
+  color: var(--text);
+  /* Below 16px, a phone zooms in on it. */
+  font: var(--text-base) / 1.5 var(--font);
+  resize: vertical;
+}
+
+.message textarea::placeholder {
+  opacity: 1;
+  color: var(--muted);
+}
+
+.message .files {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.message .add {
+  display: flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 3.25rem;
+  border: 1.5px dashed var(--edge);
+  border-radius: var(--radius);
+  padding: var(--space-2) var(--space-3);
+  color: var(--accent);
+}
+
+.message .add:has([aria-disabled="true"]) {
+  opacity: 0.6;
+}
+
+.message ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.message li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.message li .name {
+  flex: 1;
+  min-width: 0;
+}
+
+.message li .size {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.message .aside {
+  display: grid;
+  gap: var(--space-2);
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+.message .warns {
+  color: var(--text);
+}
+
+.message .public {
+  display: flex;
+  gap: 0.75rem;
+}
+
+/* Nothing to say takes no room, and stays in the page for a screen reader to watch. */
+.message [role="status"]:empty {
+  margin-top: calc(-1 * var(--space-2));
+}
+
+.message .thanks {
+  font-weight: 600;
+}
+
+/* It takes the focus when it comes, which needs no ring. */
+.message .thanks:focus {
+  outline: none;
+}
+
+.message .kind:has(:focus-visible),
+.message .add:has(:focus-visible),
+.message textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

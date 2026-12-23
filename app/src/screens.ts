@@ -10,6 +10,10 @@ export const SCREENS = [
 
 export type TabId = (typeof SCREENS)[number]["id"];
 
+/** Help's pages of their own, by name; every other `#/help/<id>` is a section of Help. */
+export const HELP_PAGES = { sounds: "Sounds", feedback: "Give feedback" } as const;
+export type HelpPage = keyof typeof HELP_PAGES;
+
 /** Settings is reached from Learn, not from the tabs. */
 export const SETTINGS_SCREEN = { id: "settings", label: "Settings" } as const;
 
@@ -52,4 +56,10 @@ export function progressUnitFromHash(hash: string): number | undefined {
 export function patternIdFromHash(hash: string): string | undefined {
   const [screen, id] = hash.replace(/^#\/?/, "").split("/");
   return screen === "patterns" && id ? decodeURIComponent(id) : undefined;
+}
+
+/** The page of its own a hash opens under Help (`#/help/sounds`), or undefined. */
+export function helpPageFromHash(hash: string): HelpPage | undefined {
+  const [screen, id] = hash.replace(/^#\/?/, "").split("/");
+  return screen === "help" && (id === "sounds" || id === "feedback") ? id : undefined;
 }

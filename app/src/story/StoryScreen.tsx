@@ -8,6 +8,7 @@ import { splitSentence, wordsWithPunctuation } from "../card/words";
 import type { Curriculum } from "../content/load";
 import { sentencesOf } from "../content/outline";
 import type { Sentence } from "../content/schema";
+import { ReportProblem } from "../feedback/Feedback";
 import { LOAD_FAILED, type ContentHandle } from "../content/useContent";
 import { nextPlayback, STOPPED, type Playback, type PlaybackEvent } from "./playback";
 import "./story.css";
@@ -72,6 +73,7 @@ export function StoryScreen(props: StoryScreenProps) {
         <h1 lang="et">{ladder?.title ?? ladderId}</h1>
       </header>
       <StoryText key={ladderId} {...props} sentences={sentences} />
+      <ReportProblem about={{ kind: "story", id: ladderId, title: ladder?.title ?? ladderId }} />
     </div>
   );
 }
@@ -139,7 +141,8 @@ function StoryText(props: StoryScreenProps & { sentences: readonly Sentence[] })
     const onKey = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
       const target = event.target;
-      if (target instanceof HTMLElement && target.closest("button, a, input, textarea")) return;
+      if (target instanceof HTMLElement && target.closest("button, a, input, textarea, .report"))
+        return;
       if (event.key === " ") {
         event.preventDefault();
         keysRef.current.toggle();
