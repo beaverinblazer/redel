@@ -47,18 +47,21 @@ describe("words with their punctuation", () => {
 
   it("joins a word to the punctuation after it, keeping the space as a gap", () => {
     expect(sentence("Hea mõte! Millal?", "Hea", "mõte", "Millal")).toEqual([
-      { kind: "word", index: 0, after: "" },
+      { kind: "word", index: 0, before: "", after: "" },
       { kind: "gap", text: " " },
-      { kind: "word", index: 1, after: "!" },
+      { kind: "word", index: 1, before: "", after: "!" },
       { kind: "gap", text: " " },
-      { kind: "word", index: 2, after: "?" },
+      { kind: "word", index: 2, before: "", after: "?" },
     ]);
   });
 
-  it("leaves punctuation before the first word as a gap", () => {
+  it("joins an opening quote to the word after it, at the start and in the middle", () => {
     expect(sentence("„Tere“", "Tere")).toEqual([
-      { kind: "gap", text: "„" },
-      { kind: "word", index: 0, after: "“" },
+      { kind: "word", index: 0, before: "„", after: "“" },
+    ]);
+    expect(sentence('Mis on "kass"?', "Mis", "on", "kass").slice(-2)).toEqual([
+      { kind: "gap", text: " " },
+      { kind: "word", index: 2, before: '"', after: '"?' },
     ]);
   });
 });

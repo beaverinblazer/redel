@@ -1,5 +1,5 @@
 import type { ComponentChildren } from "preact";
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import type { KeyForms, Pattern, Sentence, Word } from "../content/schema.ts";
 import { Icon } from "../look/Icon.tsx";
 import type { Grade, Mode, Schedule } from "../srs/schedule.ts";
@@ -16,7 +16,7 @@ import { browserRecorder, type Recorder } from "./recorder.ts";
 import { errorName } from "./speak.ts";
 import { SpeakButton, SpeakTake } from "./SpeakControls.tsx";
 import { useSpeak } from "./useSpeak.ts";
-import { splitSentence } from "./words.ts";
+import { SentenceWords } from "./SentenceWords.tsx";
 import "./card.css";
 
 export interface SentenceCardProps {
@@ -71,6 +71,8 @@ export const GRADE_HELP: Record<Mode, Record<Grade, string>> = {
   listen: { again: "needed the text", good: "before the text", easy: "at once" },
   recall: { again: "missed it", good: "got it right", easy: "right at once" },
 };
+/** A double tap on the last card must not reach the next: no reader answers sooner than this. */
+export const TAP_WAIT_MS = 400;
 /** From this many letters a sentence is set a little smaller. */
 const LONG_SENTENCE = 40;
 const LISTEN_PROMPT = "Listen and try to understand it. Then show the text.";
@@ -101,6 +103,17 @@ function Card(props: SentenceCardProps) {
   const [flag, setFlag] = useState<"closed" | "open" | "sent">("closed");
   const [flagNote, setFlagNote] = useState("");
   const fieldRef = useRef<HTMLInputElement>(null);
+  const changedAtRef = useRef(0);
+  useLayoutEffect(() => {
+    changedAtRef.current = performance.now();
+  }, [revealed]);
+  /** Drops a tap that comes too soon to be meant for what now stands under the finger. */
+  const dropEarlyTap = (event: MouseEvent) => {
+    // A click made with a key or by a screen reader counts no taps.
+    if (event.detail === 0 || performance.now() - changedAtRef.current >= TAP_WAIT_MS) return;
+    event.preventDefault();
+    event.stopPropagation();
+  };
 
   const play = (speed: number) => {
     if (url === undefined) return;
@@ -270,7 +283,13 @@ function Card(props: SentenceCardProps) {
   );
 
   return (
-    <article class="card" data-mode={mode} aria-label={`${MODE_LABEL[mode]} card`} tabIndex={-1}>
+    <article
+      class="card"
+      data-mode={mode}
+      aria-label={`${MODE_LABEL[mode]} card`}
+      tabIndex={-1}
+      onClickCapture={dropEarlyTap}
+    >
       <div class="card-head">
         <div class="card-where">
           <p class="card-mode">{MODE_LABEL[mode]}</p>
@@ -279,7 +298,7 @@ function Card(props: SentenceCardProps) {
         <div class="card-flag">
           {flag === "sent" ? (
             <p class="card-note" role="status">
-              Flagged. It is kept for a later fix.
+              Flagged.<span class="unseen"> It is kept for a later fix.</span>
             </p>
           ) : (
             <button
@@ -394,28 +413,12 @@ function Card(props: SentenceCardProps) {
             class={sentence.et.length > LONG_SENTENCE ? "card-et card-et--long" : "card-et"}
             lang="et"
           >
-            {splitSentence(sentence.et, sentence.words).map((piece, index) =>
-              piece.kind === "gap" ? (
-                piece.text
-              ) : (
-                <button
-                  key={index}
-                  type="button"
-                  class={marked.has(piece.index) ? "word word--new" : "word"}
-                  aria-label={
-                    marked.has(piece.index)
-                      ? `${sentence.words[piece.index]?.text ?? ""}, new`
-                      : undefined
-                  }
-                  aria-expanded={openWord === piece.index}
-                  onClick={() => {
-                    setOpenWord(openWord === piece.index ? undefined : piece.index);
-                  }}
-                >
-                  {sentence.words[piece.index]?.text}
-                </button>
-              ),
-            )}
+            <SentenceWords
+              sentence={sentence}
+              open={openWord}
+              onOpen={setOpenWord}
+              marked={marked}
+            />
           </p>
           {mode !== "recall" && (
             <p class="card-en" lang="en">

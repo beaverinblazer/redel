@@ -1,7 +1,7 @@
 import { useState } from "preact/hooks";
 import { contentAudioUrl, type AudioPlayer } from "../card/audio";
 import { defaultPlayer, keyFormsOf, WordParts } from "../card/SentenceCard";
-import { splitSentence } from "../card/words";
+import { SentenceWords } from "../card/SentenceWords";
 import type { KeyForms, Pattern, Sentence } from "../content/schema";
 import { Icon } from "../look/Icon";
 
@@ -23,23 +23,7 @@ export function SentenceRow({ sentence, patterns, forms, player }: SentenceRowPr
   return (
     <li class="srow surface">
       <p class="srow-et" lang="et">
-        {splitSentence(sentence.et, sentence.words).map((piece, index) =>
-          piece.kind === "gap" ? (
-            piece.text
-          ) : (
-            <button
-              key={index}
-              type="button"
-              class="word"
-              aria-expanded={open === piece.index}
-              onClick={() => {
-                setOpen(open === piece.index ? undefined : piece.index);
-              }}
-            >
-              {sentence.words[piece.index]?.text}
-            </button>
-          ),
-        )}
+        <SentenceWords sentence={sentence} open={open} onOpen={setOpen} />
       </p>
       <p class="srow-en" lang="en">
         {sentence.en}

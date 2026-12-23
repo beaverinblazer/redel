@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { KeyForms, Sentence } from "../content/schema.ts";
 import type { Mode, Schedule } from "../srs/schedule.ts";
 import type { AudioPlayer } from "./audio.ts";
-import { GRADE_HELP, SentenceCard, type SentenceCardProps } from "./SentenceCard.tsx";
+import { GRADE_HELP, SentenceCard, TAP_WAIT_MS, type SentenceCardProps } from "./SentenceCard.tsx";
 import { saveAutoplay } from "./preferences.ts";
 
 const sentence: Sentence = {
@@ -93,6 +93,12 @@ describe("Read", () => {
     expect(screen.getByText("koolis", { selector: "button" })).toBeTruthy();
     expect(screen.getByText("I go to school.")).toBeTruthy();
     expect(document.querySelector(".card-et")?.textContent).toBe("Ma käin koolis.");
+  });
+
+  it("keeps a word and its full stop together", () => {
+    show("read");
+    const word = screen.getByText("koolis", { selector: "button" });
+    expect(word.closest(".word-whole")?.textContent).toBe("koolis.");
   });
 
   it("tapping a word opens its base and each part with its meaning, tapping again closes it", () => {
@@ -607,6 +613,24 @@ describe("the sound checkbox", () => {
   });
 });
 
+describe("a tap too soon after the card changed", () => {
+  it("grades nothing just after the text shows, while a key still does", () => {
+    const now = vi.spyOn(performance, "now").mockReturnValue(1000);
+    show("listen");
+    now.mockReturnValue(9000);
+    fireEvent.click(button(/^Show text/), { detail: 1 });
+    now.mockReturnValue(9000 + TAP_WAIT_MS - 1);
+    fireEvent.click(button(/^Good/), { detail: 2 });
+    expect(onGrade).not.toHaveBeenCalled();
+    key("2");
+    expect(onGrade).toHaveBeenCalledTimes(1);
+    now.mockReturnValue(9000 + TAP_WAIT_MS);
+    fireEvent.click(button(/^Good/), { detail: 1 });
+    expect(onGrade).toHaveBeenCalledTimes(2);
+    now.mockRestore();
+  });
+});
+
 describe("Flag", () => {
   it("sends the note and then says it is flagged", () => {
     show("read");
@@ -616,7 +640,9 @@ describe("Flag", () => {
     });
     fireEvent.click(button("Send flag"));
     expect(onFlag).toHaveBeenCalledWith("odd word order");
-    expect(screen.getByText("Flagged. It is kept for a later fix.")).toBeTruthy();
+    expect(document.querySelector(".card-flag")?.textContent).toBe(
+      "Flagged. It is kept for a later fix.",
+    );
     expect(screen.queryByRole("button", { name: "Flag this sentence" })).toBeNull();
   });
 
