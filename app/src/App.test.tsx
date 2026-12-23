@@ -78,4 +78,14 @@ describe("settings", () => {
     expect(screenFromHash("#/settings")).toBe("settings");
     expect(SCREENS.map((s) => s.id)).not.toContain("settings");
   });
+
+  it("keeps Learn lit, the tab it opens from", () => {
+    location.hash = "#/settings";
+    render(<App />);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Settings");
+    const lit = within(screen.getByRole("navigation"))
+      .getAllByRole("link")
+      .filter((a) => a.getAttribute("aria-current") === "page");
+    expect(lit.map((a) => a.textContent)).toEqual(["Learn"]);
+  });
 });

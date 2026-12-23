@@ -159,6 +159,30 @@ describe("large letters and small screens", () => {
     expect(ruleOf(narrow, ".undo")).toMatch(/flex: 1 0 100%;[^}]*min-height: 3\.5em/);
   });
 
+  it("a word and the comma after it are not parted by the end of a line", () => {
+    expect(ruleOf(readCss("card/card.css"), ".word-whole")).toMatch(
+      /display: inline-block;\s*max-width: 100%/,
+    );
+  });
+
+  it("the tabs stay at the bottom of a phone, and the side menu stays beside a low, wide screen", () => {
+    const [phone = "", laptop = ""] = app.split("@media (min-width: 48rem) {");
+    const [usual = ""] = phone.split("@media (max-height: 26rem)");
+    expect(ruleOf(usual, ".tabs")).toMatch(/position: sticky;\s*bottom: 0;/);
+    expect(ruleOf(usual, ".tabs")).toContain("order: 1");
+    expect(ruleOf(laptop, ".tabs")).toMatch(/position: sticky;\s*top: 0;/);
+  });
+
+  it("the course so far is beside the day on a laptop only", () => {
+    const [phone = "", laptop = ""] = readCss("today/today.css").split(
+      "@media (min-width: 64rem) {",
+    );
+    expect(ruleOf(phone, ".today .today-course")).toContain("display: none");
+    expect(ruleOf(laptop.split("@media")[0] ?? "", ".today .today-course")).toContain(
+      "display: grid",
+    );
+  });
+
   it("the tabs scroll away with a screen too low for them, and stand at its top", () => {
     const small = app.split("@media (max-height: 26rem), (max-width: 15rem) {")[1] ?? "";
     expect(ruleOf(small.split("@media")[0] ?? "", ".tabs")).toMatch(/position: static;\s*order: 0/);

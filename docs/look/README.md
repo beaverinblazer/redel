@@ -10,7 +10,7 @@ The rules the pictures show, which every other screen keeps too:
 
 - **One main thing per screen.** On Learn it is the blue card, with one button.
 - **Four tabs with an icon and a word** at the bottom of a phone, the same four as a side menu from
-  48rem. A session has none: a cross, a bar and the count stand at its top.
+  48rem, a phone on its side included. A session has none: a cross, a bar and the count stand at its top.
 - **Progress to see at a glance**: a ring, bars and a few big figures, before any text.
 - **Only what is true is said.** Where a sample's words did not fit a rule of the app, the app's own
   words stand: beside the streak "One card a day keeps it going", not "A break is fine".
