@@ -5,7 +5,11 @@ import type { Plugin } from "vite";
 
 export const HOSTING_DIR = fileURLToPath(new URL("../hosting", import.meta.url));
 
-/** Adds the host's files to the build, outside public/ so the service worker does not store them. */
+/** The page without its comments and indentation, which every visitor would load. */
+export const smallPage = (html: string): string =>
+  html.replace(/<!--.*?-->/gs, "").replace(/\n\s+/g, "\n");
+
+/** Makes the page small and adds the host's files to the build, outside public/ so the service worker does not store them. */
 export function hosting(): Plugin {
   let outDir = "dist";
   return {
@@ -14,6 +18,7 @@ export function hosting(): Plugin {
     configResolved(config) {
       outDir = resolve(config.root, config.build.outDir);
     },
+    transformIndexHtml: { order: "post", handler: smallPage },
     closeBundle() {
       cpSync(HOSTING_DIR, outDir, { recursive: true });
     },

@@ -28,4 +28,6 @@ if (standalone && "storage" in navigator) void navigator.storage.persist();
 
 const download = worker ? downloadWatch(navigator.serviceWorker) : undefined;
 
+// The text served for readers without JavaScript makes room for the app.
+root.replaceChildren();
 render(<App install={install} update={update} download={download} />, root);

@@ -2,10 +2,13 @@
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { hosting, HOSTING_DIR } from "../plugins/hosting";
+import { hosting, HOSTING_DIR, smallPage } from "../plugins/hosting";
+import { MAX_PAGE_BYTES } from "../plugins/pageCheck";
 import { MAX_BYTES, siteProblems } from "../plugins/siteCheck";
 
+const PAGE = fileURLToPath(new URL("../index.html", import.meta.url));
 let root = "";
 const site = () => join(root, "dist");
 const put = (path: string, text: string | Buffer) => {
@@ -19,9 +22,11 @@ const edit = (file: string, from: string, to: string) => {
   writeFileSync(join(site(), file), text.replace(from, to));
 };
 
+const HOST_FILES = ["_headers", "robots.txt", "sitemap.xml", "404.html", "share.png"];
+
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), "redel-site-"));
-  put("dist/index.html", "page");
+  put("dist/index.html", smallPage(readFileSync(PAGE, "utf8")));
   put("dist/sw.js", "worker");
   put("dist/assets/index-AbC_12-x.js", "app");
   put("docs/exam.md", "the exam");
@@ -37,18 +42,17 @@ describe("what may be published", () => {
     expect(problems()).toEqual([]);
   });
 
-  it("the build copies the headers, robots.txt and 404 page into its output", () => {
+  it("the build copies the host's files into its output", () => {
     const plugin = hosting();
     const hook = (name: "configResolved" | "closeBundle") =>
       plugin[name] as (...args: unknown[]) => unknown;
     rmSync(site(), { recursive: true });
     hook("configResolved")({ root, build: { outDir: "dist" } });
     hook("closeBundle")();
-    for (const file of ["_headers", "robots.txt", "404.html"])
-      expect(readFileSync(join(site(), file), "utf8")).not.toBe("");
+    for (const file of HOST_FILES) expect(readFileSync(join(site(), file), "utf8")).not.toBe("");
   });
 
-  it.each(["_headers", "robots.txt", "404.html"])("a build without %s is refused", (file) => {
+  it.each(HOST_FILES)("a build without %s is refused", (file) => {
     rmSync(join(site(), file));
     expect(problems()).toContain(`missing: ${file}`);
   });
@@ -58,20 +62,14 @@ describe("what may be published", () => {
     expect(problems()).toEqual(["_headers: /sw.js needs Cache-Control: no-store"]);
   });
 
-  it("search engines are asked not to list it", () => {
-    edit("_headers", "noindex", "all");
-    edit("robots.txt", "Disallow: /", "Disallow:");
-    expect(problems()).toHaveLength(2);
-  });
-
   it("no rule is added that the check does not know", () => {
-    edit("_headers", "/*\n", "/index.html\n  Cache-Control: max-age=60\n/*\n");
+    edit("_headers", "/sw.js\n", "/index.html\n  Cache-Control: max-age=60\n/sw.js\n");
     expect(problems()).toEqual(["_headers: unexpected rule /index.html"]);
   });
 
-  it("the worker does not store the headers file, which the host does not serve", () => {
-    put("dist/sw.js", '["/_headers"]');
-    expect(problems()).toEqual(["sw.js stores /_headers"]);
+  it.each(HOST_FILES)("the worker does not store %s, which is not the app's", (file) => {
+    put("dist/sw.js", `["/${file}"]`);
+    expect(problems()).toEqual([`sw.js stores /${file}`]);
   });
 
   it("a file cached for a year is named by its contents", () => {
@@ -90,8 +88,142 @@ describe("what may be published", () => {
     ]);
   });
 
+  it("the page is published without its comments", () => {
+    expect(readFileSync(PAGE, "utf8")).toContain("<!--");
+    expect(readFileSync(join(site(), "index.html"), "utf8")).not.toContain("<!--");
+  });
+
   it("no file is over the host's size limit", () => {
     put("dist/big.bin", Buffer.alloc(MAX_BYTES + 1));
     expect(problems()).toEqual(["too large: big.bin"]);
+  });
+});
+
+describe("the page a search engine or a shared link reads", () => {
+  /** One change to the page, and the one problem it makes. */
+  const page = (from: string, to: string, problem: string) => {
+    edit("index.html", from, to);
+    expect(problems()).toEqual([`index.html: ${problem}`]);
+  };
+  const CANONICAL = "its one canonical address must be https://redel.beaverinblazer.site/";
+  const JSON_LD = "its JSON-LD is missing, broken or says more than is agreed";
+
+  it("robots.txt lets search engines in and names the sitemap", () => {
+    edit("robots.txt", "Allow: /", "Disallow: /");
+    expect(problems()).toEqual([expect.stringContaining("robots.txt must be")]);
+    cpSync(join(HOSTING_DIR, "robots.txt"), join(site(), "robots.txt"));
+    edit("robots.txt", "Sitemap:", "# Sitemap:");
+    expect(problems()).toEqual([expect.stringContaining("robots.txt must be")]);
+  });
+
+  it("the sitemap lists the one page at its one address", () => {
+    edit("sitemap.xml", "https://redel.beaverinblazer.site/", "https://example.com/");
+    expect(problems()).toEqual(["sitemap.xml must list https://redel.beaverinblazer.site/ alone"]);
+  });
+
+  it("no header asks search engines not to list it", () => {
+    edit("_headers", "/sw.js\n", "/sw.js\n  X-Robots-Tag: noindex\n");
+    expect(problems()).toContain("_headers asks not to be listed");
+  });
+
+  it("no tag asks search engines not to list it", () => {
+    page("<title>", '<meta name="robots" content="noindex" /><title>', "asks not to be listed");
+  });
+
+  it("the not-found page stays out of a search", () => {
+    edit("404.html", 'content="noindex"', 'content="all"');
+    expect(problems()).toEqual(["404.html may be listed"]);
+  });
+
+  it("the canonical address is the new one", () => {
+    page('rel="canonical" href="https://redel', 'rel="canonical" href="https://old', CANONICAL);
+  });
+
+  it("there is one canonical address, not two", () => {
+    page("<title>", '<link rel="canonical" href="https://a.example/" /><title>', CANONICAL);
+  });
+
+  it.each(["index.html", "robots.txt", "manifest.webmanifest"])(
+    "%s does not name the old address",
+    (file) => {
+      const path = join(site(), file);
+      const text = file === "manifest.webmanifest" ? "" : readFileSync(path, "utf8");
+      writeFileSync(path, `${text}<!-- redelapp.pages.dev -->`);
+      expect(problems()).toContain(`names the old address: ${file}`);
+    },
+  );
+
+  it("the title says what Redel is", () => {
+    const text = readFileSync(join(site(), "index.html"), "utf8");
+    writeFileSync(
+      join(site(), "index.html"),
+      text.replace(/<title>.*<\/title>/, "<title>Redel</title>"),
+    );
+    expect(problems()).toContain("index.html: the title does not say what Redel is");
+  });
+
+  it("it has a description", () => {
+    edit("index.html", 'name="description"', 'name="summary"');
+    expect(problems()).toContain("index.html: needs one description");
+  });
+
+  it("a shared link has its title, description, address and picture", () => {
+    for (const name of ["type", "site_name", "url", "title", "description", "image"])
+      edit("index.html", `property="og:${name}"`, `property="x:${name}"`);
+    edit("index.html", "summary_large_image", "summary");
+    edit("index.html", 'property="og:image:alt"', 'property="x:alt"');
+    expect(problems()).toHaveLength(8);
+  });
+
+  it("the shared picture is 1200 by 630", () => {
+    cpSync(
+      fileURLToPath(new URL("../public/icons/icon-512.png", import.meta.url)),
+      join(site(), "share.png"),
+    );
+    expect(problems()).toEqual(["share.png must be a PNG of 1200 by 630"]);
+  });
+
+  it("the JSON-LD claims no rating or anything else not agreed", () => {
+    edit(
+      "index.html",
+      '"isAccessibleForFree": true,',
+      '"isAccessibleForFree": true, "aggregateRating": { "ratingValue": 5 },',
+    );
+    expect(problems()).toContain(`index.html: ${JSON_LD}`);
+  });
+
+  it("the JSON-LD describes the app in the page's words", () => {
+    page(
+      '"description": "Learn',
+      '"description": "The best way to learn',
+      "its JSON-LD describes the app in other words than the page",
+    );
+  });
+
+  it("the served page has a heading without JavaScript", () => {
+    page("<h1>Learn Estonian", "<h1>Learn", "serves no heading");
+  });
+
+  it("the served text says what it teaches, that it is free and needs no account", () => {
+    page(
+      "There is no account",
+      "There is one account",
+      'its served text does not say "no account"',
+    );
+  });
+
+  it("the served text is never drawn where the app runs", () => {
+    page('className = "js"', 'className = ""', "its served text would flash before the app");
+  });
+
+  it("nothing is loaded from another site", () => {
+    const script = '<script src="https://stats.example/x.js">';
+    page("<title>", `${script}</script><title>`, `loads from another site: ${script}`);
+  });
+
+  it("the page stays within 1 kB compressed of what it was", () => {
+    const noise = Array.from({ length: MAX_PAGE_BYTES }, (_, i) => (i * i * 7919).toString(36));
+    edit("index.html", "</main>", `</main><!--${noise.join("")}-->`);
+    expect(problems()).toEqual([expect.stringMatching(/bytes compressed, over/)]);
   });
 });
