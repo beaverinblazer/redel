@@ -61,7 +61,9 @@ connection goes, it carries on from there the next time.
 
 - Safari asks for sound in pieces, and the host answers with the whole file. So the worker
   (`app/src/pwa/worker.ts`) cuts the pieces from its own copy.
-- An installed app on an iPhone may use as much space as Safari, and WebKit doesn't expect its rule
+- An app on the Home Screen of an iPhone keeps progress and files of its own, apart from Safari's. An export
+  and an import join the two.
+- Such an app may use as much space as Safari, and WebKit doesn't expect its rule
   that deletes unused sites after seven days to reach it
   ([storage](https://webkit.org/blog/14403/updates-to-storage-policy/),
   [seven days](https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/)). A device
@@ -123,4 +125,5 @@ switched to that later.
 **The project has a second address,** its own at `pages.dev`, where Redel was before. It still serves the
 app, because browsers keep progress for each address and some learners have theirs there. Nothing links to
 it. Learn says there where the app has moved, and that an export and an import bring the progress along.
-Don't redirect it: that would lock those learners out of their progress.
+Don't redirect it: that would lock those learners out of their progress. `check:site` refuses a site with a
+`_redirects` or a `_worker.js`.

@@ -69,7 +69,8 @@ id, a new one takes a number the ladder has never used, and a removed one's numb
 - **`patterns`** names every pattern the sentence uses. A sentence with a pattern of kind `R`
   (recognise only), or with more than 7 words, is never asked in Recall.
 - **`notes`** holds short notes under the sentence. One with a `pattern` introduces that pattern, and
-  stands on the first sentence that uses it, only there.
+  stands on the first sentence that uses it, only there. One without tells, for example, that a known word
+  has a second meaning here.
 - **`alt`** lists other right wordings of the same English, for typed answers. Another word order
   within a clause and `mina` for `ma` are accepted without it.
 - **`audio`** is written by `./redel audio`. Leave it out of a new sentence.
@@ -124,7 +125,8 @@ Some of its readings are not what you would expect:
 
 1. Its place, its title and its number of sentences come from the [curriculum map](curriculum.md).
    Change the map first if it needs changing, then run `./redel content:curriculum`.
-2. Each sentence brings one new thing. A ladder with a new pattern begins as a chain of 5 to 10
+2. Each sentence brings one new thing; the map's [principles](curriculum.md#1-principles) say what counts
+   as one. A ladder with a new pattern begins as a chain of 5 to 10
    sentences, each changing one thing from the one before. A story is one connected text.
 3. Write what an Estonian would say, at the level of the unit. When in doubt, simpler. Use only
    patterns that have been introduced.
@@ -192,6 +194,7 @@ app itself never asks the service for anything.
   sentence never changes another one's voice.
 - **A file's name** comes from its voice, speed and text, so a changed text gets a new file. Remove the
   old ones with `./redel audio:prune`, after `./redel audio`.
+- **Another voice or speed** makes every file new, so every learner downloads all of the sound again.
 - **After a change to the encoder**, which is not in the name, delete `content/audio/` and run
   `./redel audio`: it fetches everything anew.
 - **On the Sounds page** the words of a pair share one voice, so that only the sound differs. The

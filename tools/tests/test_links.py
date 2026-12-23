@@ -51,8 +51,8 @@ def _names(text: str) -> list[str]:
     """What stands between backticks and reads as a file, or as a folder of the repository."""
     quoted = [q.removeprefix("./") for q in re.findall(r"`([^`\s]+)`", _without_blocks(text))]
     top = "|".join(sorted({re.escape(f.split("/")[0]) for f in FOLDERS if f != "./"}))
-    kinds = rf"[\w.@/-]+\.{SOURCE}|(?:{top}|exam-materials)/[\w./-]*"
-    return [q for q in quoted if re.fullmatch(kinds, q)]
+    kinds = rf"[\w.@/-]+\.{SOURCE}(?::\d+)?|(?:{top}|exam-materials)/[\w./-]*"
+    return [re.sub(r":\d+$", "", q) for q in quoted if re.fullmatch(kinds, q)]
 
 
 def _there(name: str) -> bool:
@@ -68,7 +68,7 @@ def test_links_anchors_and_names_are_found_in_a_text() -> None:
     text = (
         '# It\'s `new`: a/b\n[a](b.md#c) ![p](p.png) <img src="i.webp"> [w](https://x.test)\n'
         "`[no](code)`\n```\n# no\n[no](block) `app/no.ts`\n```\n"
-        "See `tools/x.py`, `./README.md`, `rules.ts`, `app/src/`, `kooli-s`, `u01/<id>.json`."
+        "See `tools/x.py`, `./README.md`, `rules.ts:12`, `app/src/`, `kooli-s`, `u01/<id>.json`."
     )
     assert _links(text) == ["b.md#c", "p.png", "i.webp"]
     assert _anchors(text) == {"its-new-ab"}
