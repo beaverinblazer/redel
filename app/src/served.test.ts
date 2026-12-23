@@ -1,6 +1,14 @@
 import { readFileSync } from "node:fs";
 import { waitFor } from "@testing-library/preact";
-import { expect, it, vi } from "vitest";
+import { render } from "preact";
+import { afterEach, expect, it, vi } from "vitest";
+
+// main.tsx leaves the app running; what it still had to do would run after the test's page is gone.
+afterEach(() => {
+  const root = document.getElementById("app");
+  if (root) render(null, root);
+  vi.unstubAllGlobals();
+});
 
 it("the app takes the served text's place, so it is not on the page or read aloud twice", async () => {
   const page = readFileSync("index.html", "utf8");
