@@ -49,8 +49,7 @@ then the sections:
   intro's. Shown on touch screens
   too, unlike the card's key hints.
 - **Backup and moving devices**: progress stays in the browser; Export, Import (merges), the
-  14-day reminder, the iPhone Home Screen app's separate progress (`docs/progress.md`), and that
-  each of the two addresses keeps its own.
+  14-day reminder, the iPhone Home Screen app's separate progress (`docs/progress.md`).
 - **Offline**: the whole course is saved on the device; updates apply by themselves
   (`docs/offline.md`).
 - **Flagging a sentence**: what a flag does (kept with progress and backups for a later fix, sent

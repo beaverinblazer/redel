@@ -218,15 +218,6 @@ describe("Help", () => {
       expect(text).toContain(said);
   });
 
-  it("says that each address keeps its own progress, and how to take it across", () => {
-    open("#/help");
-    const text = screen.getByRole("region", { name: "Backup and moving devices" }).textContent;
-    expect(text).toContain("Each address keeps its own progress");
-    expect(text).toMatch(
-      /https:\/\/redel\.beaverinblazer\.site and at https:\/\/redelapp\.pages\.dev: Export on one and Import on the other/,
-    );
-  });
-
   it("ends with the version", () => {
     document.head.innerHTML = '<meta name="version" content="412 · 23 December 2026" />';
     open("#/help");

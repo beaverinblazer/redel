@@ -224,12 +224,6 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
           On iPhone, the Home Screen app keeps its own progress, apart from Safari&apos;s. Use one
           of them, or move between them with Export and Import.
         </p>
-        <p>
-          Each address keeps its own progress too. Redel opens at{" "}
-          <a href="https://redel.beaverinblazer.site">https://redel.beaverinblazer.site</a> and at{" "}
-          <a href="https://redelapp.pages.dev">https://redelapp.pages.dev</a>: Export on one and
-          Import on the other take your progress across.
-        </p>
       </>
     ),
   },
