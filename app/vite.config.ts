@@ -62,6 +62,7 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     include: ["src/**/*.test.{ts,tsx}"],
+    setupFiles: ["src/testing-setup.ts"],
     // Far from UTC, so a rule about the local day fails its test when it uses UTC by mistake.
     env: { TZ: "America/New_York" },
   },
