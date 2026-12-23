@@ -77,6 +77,12 @@ export function siteProblems(site: string, privateDirs: readonly string[]): stri
     )
       problems.push(`names the old address: ${file}`);
 
+  // Some browsers keep progress for the old address, so nobody there may be sent on.
+  for (const file of ["_redirects", "_worker.js"])
+    if (files.includes(file)) problems.push(`could redirect a visitor: ${file}`);
+  if (/http-equiv="refresh"/i.test(read("index.html")))
+    problems.push("could redirect a visitor: index.html");
+
   // The host serves no /_headers, so a worker that stores it fails to install; the rest is not the
   // app's, and would only make its download bigger.
   for (const file of HOST_FILES)

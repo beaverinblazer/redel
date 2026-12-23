@@ -1,6 +1,7 @@
 import { useState } from "preact/hooks";
 import { HOME, OLD_HOST } from "../home";
 import type { KeyValueStorage } from "../progress/store";
+import { BACKUP_HASH } from "../screens";
 
 export const MOVED_DISMISSED_KEY = "redel.moved-dismissed";
 
@@ -12,7 +13,7 @@ export function Moved({ host, storage }: { host: string; storage: KeyValueStorag
     <aside class="line" aria-label="New address">
       <p class="aside">
         Redel&apos;s home is now <a href={HOME}>{HOME}</a>. To bring your progress along: Export
-        here, in <a href="#/settings">Settings</a>, and Import there.
+        here, in <a href={BACKUP_HASH}>Settings</a>, and Import there.
       </p>
       <button
         type="button"

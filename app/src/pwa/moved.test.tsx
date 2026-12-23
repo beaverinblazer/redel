@@ -1,14 +1,16 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/preact";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
 import { INTRO_SEEN_KEY } from "../help/first-run";
 import { HOME, OLD_HOST } from "../home";
+import { BACKUP_HASH } from "../screens";
 
 const NEW_HOST = new URL(HOME).hostname;
 const line = () => screen.queryByRole("complementary", { name: "New address" });
 
 beforeEach(() => {
   localStorage.clear();
+  Element.prototype.scrollIntoView = vi.fn(); // jsdom has none
   localStorage.setItem(INTRO_SEEN_KEY, "1");
 });
 afterEach(() => {
@@ -27,7 +29,8 @@ describe("the old address", () => {
   it("the line links to where Export and Import are", () => {
     render(<App host={OLD_HOST} />);
     const link = line()?.querySelector('a[href^="#"]');
-    location.hash = link?.getAttribute("href") ?? "";
+    expect(link?.getAttribute("href")).toBe(BACKUP_HASH);
+    location.hash = BACKUP_HASH;
     cleanup();
     render(<App host={OLD_HOST} />);
     expect(screen.getByRole("button", { name: "Export" })).toBeTruthy();
@@ -49,7 +52,7 @@ describe("the old address", () => {
     expect(screen.getByRole("button", { name: "Start" })).toBeTruthy();
   });
 
-  it.each([NEW_HOST, "localhost"])("the line never shows at %s", (host) => {
+  it.each([NEW_HOST, "localhost", `x.${OLD_HOST}`])("the line never shows at %s", (host) => {
     render(<App host={host} />);
     expect(line()).toBeNull();
   });

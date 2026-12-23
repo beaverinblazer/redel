@@ -9,7 +9,7 @@ deploys; that would be a new project.
 The Pages project is called `redelapp`: Wrangler needs that name to publish. A project also has
 an address of its own at `pages.dev`, and it is where Redel was before. It goes on serving the
 same app, since browsers keep progress per address and some have theirs there. Nothing links to
-it and nothing redirects from it; Learn says there, in one line that can be put away, where the
+it and nothing redirects from it (`check:site` refuses a `_redirects` file); Learn says there, in one line that can be put away, where the
 app's home is and that Export and Import bring the progress along (`app/src/pwa/Moved.tsx`).
 
 ## Setting it up again

@@ -1,5 +1,13 @@
 // @vitest-environment node
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -152,6 +160,31 @@ describe("the page a search engine or a shared link reads", () => {
       expect(problems()).toContain(`names the old address: ${file}`);
     },
   );
+
+  it.each(["_redirects", "_worker.js"])(
+    "nothing redirects from the old address, where progress is kept: no %s",
+    (file) => {
+      put(`dist/${file}`, "/* https://redel.beaverinblazer.site/:splat 301");
+      expect(problems()).toEqual([`could redirect a visitor: ${file}`]);
+    },
+  );
+
+  it("the page itself redirects nobody", () => {
+    edit("index.html", "<title>", '<meta http-equiv="refresh" content="0; url=/x" /><title>');
+    expect(problems()).toContain("could redirect a visitor: index.html");
+  });
+
+  it("the app's code sends nobody to another address", () => {
+    const src = fileURLToPath(new URL(".", import.meta.url));
+    // Another place in the app, `location.replace("#/today")`, is fine.
+    const sends =
+      /\blocation\s*\.\s*(replace|assign)\b(?!\("#)|\blocation(\.(href|host|hostname))?\s*=[^=]/;
+    const files = readdirSync(src, { recursive: true, encoding: "utf8" }).filter(
+      (file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file),
+    );
+    expect(files).toContain("main.tsx");
+    expect(files.filter((file) => sends.test(readFileSync(join(src, file), "utf8")))).toEqual([]);
+  });
 
   it("the title says what Redel is", () => {
     const text = readFileSync(join(site(), "index.html"), "utf8");
