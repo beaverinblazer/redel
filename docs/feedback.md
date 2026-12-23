@@ -16,6 +16,9 @@ A free service, [BugDrop](https://github.com/bugdrophq/bugdrop), makes a GitHub 
 repository. Its title begins with “Redel:”, and it has the label `bugdrop` and one of `bug`,
 `enhancement` or `question`. **Anybody can read it.** The form says so beside Send.
 
+When a message can't be sent, the form says why and keeps the words, but only while the page or the card is
+open.
+
 **The flag on a card is something else.** It stays with the learner's progress and is sent nowhere.
 
 ## What is sent

@@ -20,7 +20,8 @@
   outline-offset: 2px;
 }
 
-.report .report-inside:focus {
+.report .report-inside:focus,
+.card-report:focus {
   outline: none;
 }
 

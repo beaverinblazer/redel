@@ -127,11 +127,16 @@ describe("“Report a problem”", () => {
     const form = await openReport();
     const plays = play.mock.calls.length;
     const inside = document.querySelectorAll<HTMLElement>(
-      ".report-inside, .report-inside :is(button, input, textarea)",
+      ".card-report, .report-ask, .report-inside, .report-inside :is(button, input, textarea)",
     );
     expect(inside.length).toBeGreaterThan(5);
     for (const part of inside)
       for (const key of ["1", "2", "3", "r", "s", " "]) fireEvent.keyDown(part, { key });
+    // A click on any of its text gives it the focus, or the next key would be the card's.
+    expect(form.getByText(/^What is sent/).closest("[tabindex]")).not.toBe(
+      document.querySelector(".card"),
+    );
+    expect(document.querySelector(".card-report")?.getAttribute("tabindex")).toBe("-1");
     // Space folds it up again.
     expect(fireEvent.keyDown(form.getByText("Report a problem"), { key: " " })).toBe(true);
     expect(onGrade).not.toHaveBeenCalled();
@@ -186,6 +191,7 @@ describe("“Report a problem”", () => {
       expect([...storage.items.values()].join()).toContain('"flags":[{"sentenceId":"u01-l01-s01"');
     });
     expect(send).not.toHaveBeenCalled();
+    expect(asked).not.toHaveBeenCalled();
     // A flag that was saved does not take the report away.
     expect(folded()).toBe(false);
     const form = await openReport();
@@ -317,7 +323,7 @@ describe("switched off", () => {
 });
 
 describe("a new version", () => {
-  it("does not reload the app over words that were not sent, and does once they are", async () => {
+  it("does not reload the app over unsent words or the thanks, and does once the form is left", async () => {
     const apply = vi.fn();
     open("#/help/feedback", {
       update: (tell) => {
@@ -332,6 +338,9 @@ describe("a new version", () => {
     expect(apply).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
     await screen.findByText(/^Thank you/);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(apply).not.toHaveBeenCalled();
+    location.hash = "#/help";
     await waitFor(() => {
       expect(apply).toHaveBeenCalled();
     });

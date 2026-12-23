@@ -37,8 +37,8 @@ version like any other, and it reaches learners in the same way. Three things to
 The app looks for a new version when it opens, and each time it comes back to the screen. It loads the
 new one beside the old, then switches and reloads by itself.
 
-- **It never interrupts.** The switch waits while a session, its summary or a story is open, or a
-  message to us is half written (`app/src/pwa/hold.ts`).
+- **It never interrupts.** The switch waits while a session, its summary or a story is open, and while the
+  feedback form holds an unsent message, sends one or says thanks (`app/src/pwa/hold.ts`).
 - **Start waits 10 seconds at most** for a new version that is loading. Whoever starts after that
   studies on the old one, and the switch comes after the session.
 - **Only what changed is loaded.** Everything else is copied from the old version.
