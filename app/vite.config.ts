@@ -5,8 +5,11 @@ import preact from "@preact/preset-vite";
 import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 import { audioNames, contentModules } from "./plugins/content.ts";
+import { feedbackSetting } from "./plugins/feedback.ts";
+import { feedbackStandIn } from "./plugins/feedbackStandIn.ts";
 import { hosting } from "./plugins/hosting.ts";
 import { serviceWorker } from "./plugins/serviceWorker.ts";
+import { version } from "./plugins/version.ts";
 
 const appDir = dirname(fileURLToPath(import.meta.url));
 const contentDir = resolve(appDir, "../content");
@@ -50,6 +53,9 @@ export default defineConfig({
     preact(),
     contentModules(contentDir),
     contentAudio(),
+    version(),
+    feedbackSetting,
+    feedbackStandIn,
     hosting(),
     serviceWorker(resolve(appDir, "src/pwa/sw.ts"), () => audioNames(contentDir)),
   ],

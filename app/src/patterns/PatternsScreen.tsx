@@ -6,6 +6,7 @@ import type { Curriculum } from "../content/load";
 import { UnitName } from "../content/UnitName";
 import { Diagram } from "../diagrams/Diagram";
 import type { Pattern } from "../content/schema";
+import { ReportProblem } from "../feedback/Feedback";
 import { Icon } from "../look/Icon";
 import { PageHead } from "../look/PageHead";
 import { Row, Rows } from "../look/Rows";
@@ -293,6 +294,7 @@ function PatternPage(props: PatternsScreenProps) {
           Show all {plural(sentenceIds.length, "sentence", "sentences")}
         </button>
       )}
+      <ReportProblem about={{ kind: "pattern", id: pattern.id, title: pattern.title }} />
     </div>
   );
 }

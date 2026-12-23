@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
+import { SERVICE } from "../feedback/setting";
 import {
   activate,
   audio,
@@ -60,6 +61,10 @@ describe("which requests the worker answers", () => {
     expect(route(get("/index.html", "navigate"), config)).toBe("page");
     expect(route(get("/assets/a.js"), config)).toBe("file");
     expect(route(get("/audio/abc.mp3"), config)).toBe("audio");
+  });
+
+  it("leaves a message to the feedback service to the network", () => {
+    expect(route({ url: SERVICE.address, method: "POST", mode: "cors" }, config)).toBe("network");
   });
 
   it("leaves the sync endpoint, other pages, writes and other sites to the network", () => {

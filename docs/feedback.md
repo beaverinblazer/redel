@@ -9,6 +9,9 @@ switch and the coffee address are all in its `setting.ts`.
 “Give feedback” in Help takes a problem, an idea or a question. “Report a problem” stands on every
 sentence, pattern and story. Both are one form: a few words, and up to 5 files.
 
+It is on a pattern's page, but not in the panel that opens over a card: there, Escape would throw the
+words away. Before the answer shows, a report on a sentence doesn't give the sentence away.
+
 A free service, [BugDrop](https://github.com/bugdrophq/bugdrop), makes a GitHub issue of it in this
 repository. Its title begins with “Redel:”, and it has the label `bugdrop` and one of `bug`,
 `enhancement` or `question`. **Anybody can read it.** The form says so beside Send.
