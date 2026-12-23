@@ -36,8 +36,8 @@ export function headerRules(text: string): Map<string, string[]> {
   return rules;
 }
 
-/** Why a build must not be published; none for a good one. */
-export function siteProblems(site: string, privateDirs: readonly string[]): string[] {
+/** Why a build must not be published; none for a good one. `notForSite`: folders and files. */
+export function siteProblems(site: string, notForSite: readonly string[]): string[] {
   const files = filesIn(site);
   const read = (file: string) =>
     files.includes(file) ? readFileSync(join(site, file), "utf8") : "";
@@ -64,16 +64,18 @@ export function siteProblems(site: string, privateDirs: readonly string[]): stri
 
   // Compared by contents too, so a renamed copy is still caught.
   const secret = new Set(
-    privateDirs.flatMap((dir) =>
-      filesIn(dir)
-        .map((f) => join(dir, f))
-        .filter((f) => statSync(f).size > 0)
-        .map(digest),
-    ),
+    notForSite
+      .flatMap((path) =>
+        existsSync(path) && statSync(path).isFile()
+          ? [path]
+          : filesIn(path).map((f) => join(path, f)),
+      )
+      .filter((f) => statSync(f).size > 0)
+      .map(digest),
   );
   for (const file of files)
-    if (/(^|\/)(docs|exam-materials)\//.test(file) || secret.has(digest(join(site, file))))
-      problems.push(`private file: ${file}`);
+    if (/(^|\/)(docs|exam-materials)\/|\.md$/.test(file) || secret.has(digest(join(site, file))))
+      problems.push(`not for the site: ${file}`);
 
   if (files.length > MAX_FILES) problems.push(`too many files: ${String(files.length)}`);
   for (const file of files)

@@ -12,7 +12,11 @@ const put = (path: string, text: string | Buffer) => {
   mkdirSync(dirname(join(root, path)), { recursive: true });
   writeFileSync(join(root, path), text);
 };
-const problems = () => siteProblems(site(), [join(root, "docs"), join(root, "exam-materials")]);
+const problems = () =>
+  siteProblems(
+    site(),
+    ["docs", "exam-materials", "content/curriculum.md"].map((path) => join(root, path)),
+  );
 const edit = (file: string, from: string, to: string) => {
   const text = readFileSync(join(site(), file), "utf8");
   expect(text).toContain(from);
@@ -24,7 +28,8 @@ beforeEach(() => {
   put("dist/index.html", "page");
   put("dist/sw.js", "worker");
   put("dist/assets/index-AbC_12-x.js", "app");
-  put("docs/exam.md", "the exam");
+  put("docs/releasing.md", "a doc");
+  put("content/curriculum.md", "the map");
   put("exam-materials/harno/task.pdf", "a task");
   cpSync(HOSTING_DIR, site(), { recursive: true });
 });
@@ -79,14 +84,18 @@ describe("what may be published", () => {
     expect(problems()).toEqual(["not named by its contents: assets/logo.svg"]);
   });
 
-  it("nothing from exam-materials/ or docs/ is in it, under any name", () => {
+  it("nothing from exam-materials/ or docs/, nor the curriculum map, is in it, under any name", () => {
     put("dist/audio/renamed.mp3", "a task");
-    put("dist/note.txt", "the exam");
-    put("dist/docs/new.md", "other");
+    put("dist/note.txt", "a doc");
+    put("dist/map.txt", "the map");
+    put("dist/docs/new.png", "other");
+    put("dist/curriculum.md", "an older map");
     expect(problems().sort()).toEqual([
-      "private file: audio/renamed.mp3",
-      "private file: docs/new.md",
-      "private file: note.txt",
+      "not for the site: audio/renamed.mp3",
+      "not for the site: curriculum.md",
+      "not for the site: docs/new.png",
+      "not for the site: map.txt",
+      "not for the site: note.txt",
     ]);
   });
 

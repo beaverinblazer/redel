@@ -1,4 +1,4 @@
-"""The curriculum's data in content/ is what docs/curriculum.md says."""
+"""The curriculum's data in content/ is what content/curriculum.md says."""
 
 import json
 import shutil
@@ -11,7 +11,7 @@ from content_check.curriculum_md import CurriculumError, parse
 from content_check.load import load
 
 REPO = Path(__file__).resolve().parents[2]
-DOC = REPO / "docs" / "curriculum.md"
+DOC = REPO / "content" / "curriculum.md"
 CONTENT = REPO / "content"
 
 
@@ -52,7 +52,7 @@ def test_content_that_drifts_from_the_curriculum_is_refused(tmp_path: Path) -> N
     (root / "units" / "u12" / "unit.json").unlink()
     messages = [str(p) for p in compare(load(root), DOC)]
     assert messages == [
-        'content/patterns.json: pattern "sounds": kind differs from docs/curriculum.md '
+        'content/patterns.json: pattern "sounds": kind differs from content/curriculum.md '
         "(run ./redel content:curriculum)",
         "content/units/u12/unit.json: is missing (run ./redel content:curriculum)",
     ]

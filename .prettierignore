@@ -3,6 +3,7 @@ dist/
 docs/
 exam-materials/
 content/audio/
+content/curriculum.md
 .claude/
 CLAUDE.md
 .wrangler/

@@ -1,14 +1,15 @@
 # The curriculum map
 
-The plan for every sentence from zero to the B1 exam: 12 units, 160 ladders, 3,613 sentences,
-about 2,500 words and 95 grammar patterns in teaching order. Content is written from this map in
-four batches (units 1-3, 4-6, 7-9, 10-12) that can be written at the same time and still fit
-together, because each batch knows exactly what the units before it taught (sections 4, 5 and 7).
+What the course teaches, and in which order: 12 units, 160 ladders, 95 grammar patterns, and the
+words each unit has to bring. For whoever writes or changes sentences; the files and the check are
+in [the content's own page](README.md).
 
-Sources: `docs/exam.md`; Harno's B1 specification and its descriptor handbook *Iseseisev
-keelekasutaja* (topics in its section 4.2, grammar and vocabulary in 2.2.5-2.2.6 and chapter 5),
-all in `exam-materials/harno/text/`; the Harno sample tasks and speaking cards; the learner's
-lessons 1-3 in `docs/reference/early-lessons/`, which become the start of unit 1.
+**This page is read by a program.** `./redel content:curriculum` writes `content/patterns.json` and
+each unit's `unit.json` from its tables and lists, and the content check refuses them once they
+differ. So a change begins here, and the shape of the tables and lists stays as it is.
+
+The numbers of sentences and words are targets. The course has a few more sentences than they say,
+and a few fewer words.
 
 ## 1. Principles
 
@@ -56,26 +57,24 @@ lessons 1-3 in `docs/reference/early-lessons/`, which become the start of unit 1
   singular lemma, except plural-only nouns (`püksid`, `jõulud`).
 - A sentence brings at most one **unknown element**. A compound of two known lemmas (`töö` +
   `päev`) or an international word an English reader recognises (`banaan`, `kontsert`,
-  `internet`) is a new word but not an unknown element, so it can come alongside one; the content
-  reviewer decides what counts as international. This is how about 2,500 words fit in about 2,000
-  sentences: roughly 1,500 opaque words and 1,000 transparent compounds, derivatives and
-  international words.
+  `internet`) is a new word but not an unknown element, so it can come alongside one.
 - Exception: a list of concrete nouns may bring up to three new nouns at once (`Köögis on pliit,
   ahi ja kraanikauss.`). A sentence still brings at most one new verb or abstract word.
 - Every new word appears in **at least three sentences of the unit that introduces it**.
-- **Anchor words** (listed per unit in section 5, about 1,230 in all) are the core: each unit must
+- **Anchor words** (listed per unit in section 5, 1,239 in all) are the core: each unit must
   introduce its anchors, and later units may use them freely. The first units carry the most
   frequent function words, verbs and nouns of Estonian, placed where they first fit. Every word a
   pattern teaches (the function words in its rule, such as `et`, `kui`, `nagu`, `keegi`, `ise`) is
-  an anchor of that pattern's unit or an earlier one. The rest of the 2,500 (about 1,270 words,
-  some 105 per unit) is chosen by each unit's writer within its fields, preferring the common word
-  over the rare one. An anchor list is one line per field, so a script can read it.
+  an anchor of that pattern's unit or an earlier one. The other words are chosen within the unit's
+  fields, the common word before the rare one. An anchor list is one line per field, so that the
+  program can read it.
 
 ## 2. Units at a glance
 
 Exam tasks: W1 form or notice, W2 story or letter, L1-L4 listening tasks, R1-R4 reading tasks, S0
-the speaking introduction, S1 topic questions and agreement, S2 phone role-play (`docs/exam.md`).
-Topics are the handbook's B1 topic blocks (section 4.2).
+the speaking introduction, S1 topic questions and agreement, S2 phone role-play ([the
+exam](../docs/how-it-works.md#the-exam)). The topics are the B1 topics of *Iseseisev
+keelekasutaja*, the handbook of Harno, which runs the exam.
 
 | Unit | Title | Exam topic and B1 descriptors | Feeds | Ladders | Sentences | New words |
 |---|---|---|---|---|---|---|
@@ -97,7 +96,7 @@ Topics are the handbook's B1 topic blocks (section 4.2).
 
 1. **Units 1-2, the frame.** Present tense, negation, questions, the six place cases on the
    genitive stem, `mul on`, numbers, time, the partitive after numbers and negatives and for
-   objects (the learner's lessons 1-3), verb-second word order, then home words with
+   objects, verb-second word order, then home words with
    postpositions, adjectives that agree, the plural and `meeldima`.
 2. **Units 3-5, the verbs and the partitive family.** The da- and ma-infinitives (`pidama` +
    ma-inf is here), `-ga`, `-na`, adverbs in `-lt`/`-sti`, then in unit 4 the past tense (so the
@@ -219,27 +218,18 @@ Patterns whose page has a diagram (the app draws these by name):
 | 94 | `mata` | Without doing | `-mata` = without doing: `Ta läks küsi-mata ära`. | u12-l05 | R |
 | 95 | `letter` | A personal letter | Opening, body, closing: `Tere, Jüri! Kuidas sa elad? … Kõike head soovides, Mari`. | u12-l07 | P |
 
-83 patterns are P and 12 are R. Every pattern the issue requires is there: present tense (10),
-negation (4, 13, 52), questions (5, 35), the six place cases (11, 12), `mul on` (15), numbers,
-time, dates and prices (17-21, 64), the partitive for objects, numbers, negation and amounts (14,
-16, 18, 48, 56), plurals (30, 69), the genitive and postpositions (7, 24), `-ga, -ta, -ni, -ks,
--na` (36, 66, 21, 65, 73, 39), the da- and ma-infinitives (37, 38), past (51), perfect (75),
-conditional (61, 91), imperative (62), comparison (59, 60, 80), `meeldima` (33, 45), relative
-clauses (82, 83), conjunctions (9, 44, 53, 54, 85, 90), the impersonal (78, 86, 87) and pronoun
-forms (2, 6, 28, 49, 63, 72).
+83 patterns are P and 12 are R.
 
 ## 5. The units
 
-Each unit lists: what it is for, the Harno phrasing to weave in, what the learner can produce by
-the end, its vocabulary (target, fields, anchor words), its fixed phrases, and its ladders (id,
-title, what it adds, patterns introduced, sentences). Harno questions and card lines are used word
-for word where the unit's patterns allow; prices in kroons become euros.
+Each unit lists: the phrasing of Harno's sample tasks that it leads up to, what the learner can
+produce by the end, its vocabulary (target, fields, anchor words), its fixed phrases, and its ladders
+(id, title, what it adds, patterns introduced, sentences). Questions of the exam are used as they
+are where the unit's patterns allow; prices in kroons become euros.
 
 ### Unit 1. Mina ja minu pere: me and my family
 
-The learner's lessons 1-3 become ladders 1-9: their tables and example sentences are reused
-(corrected where needed) and their 42 deck words are anchors. Ladder 10 is the speaking
-introduction.
+Ladder 10 is the introduction that the speaking part begins with; the nine before it lead up to it.
 
 - **Harno:** the examiner's opening (introduce yourself); `Mis kell te tõusete?` and `Mis kellast
   mis kellani te töötate?` from the card *Töö- ja puhkepäevad*; opening hours in ad shorthand
@@ -266,13 +256,13 @@ introduction.
 
 | Ladder | Title | Adds | Patterns | Sentences |
 |---|---|---|---|---|
-| u01-l01 | Tere! Mis su nimi on? | Lesson 1: greetings, `olema` in every person, `kes/mis/see`, four adjectives, `ei ole`; `Kuidas sul läheb?` | sounds, pronouns, olema, ei-ole, questions, genitive-pron | 18 |
+| u01-l01 | Tere! Mis su nimi on? | Greetings, `olema` in every person, `kes/mis/see`, four adjectives, `ei ole`; `Kuidas sul läheb?` | sounds, pronouns, olema, ei-ole, questions, genitive-pron | 18 |
 | u01-l02 | See on minu ema | Family words; `Mis su ema nimi on? Venna nimi on…`; `vanaema`; `ja, aga, ka` | genitive, compounds, conj-basic | 18 |
-| u01-l03 | Kus sa elad? | Lesson 2: present endings with `elama, töötama`; `Tallinnas, kodus, linnas`; `tööl, maal` | present, case-where | 20 |
+| u01-l03 | Kus sa elad? | Present endings with `elama, töötama`; `Tallinnas, kodus, linnas`; `tööl, maal` | present, case-where | 20 |
 | u01-l04 | Kust sa pärit oled? | `-st` (`pärit Soomest`, `tulen töölt`), `-sse/-le` (`lähen Tartusse, lähen tööle`); `kust/kuhu`; `lähen`, `tulen`; `Minu emakeel on…` | case-motion | 20 |
 | u01-l05 | Ma räägin natuke eesti keelt | Verbs by their 'I' form (`teen, tean, tahan, räägin, õpin`); `ei` + stem; languages as objects; `Ma ei saa aru. Mis see sõna tähendab?` | neg-verb, part-object | 20 |
 | u01-l06 | Mul on vend | `mul/sul/tal/meil/teil/neil on`; `Mul ei ole venda/autot`; `Mul on koer` | mul-on, part-neg | 20 |
-| u01-l07 | Mul on kaks last | Lesson 3: numbers to 2027; `kaks venda, kolm last, viis eurot, viiskümmend senti`; `mitu?`; age (`Ma olen kolmkümmend viis aastat vana`); phone numbers | numbers, part-number | 20 |
+| u01-l07 | Mul on kaks last | Numbers to 2027; `kaks venda, kolm last, viis eurot, viiskümmend senti`; `mitu?`; age (`Ma olen kolmkümmend viis aastat vana`); phone numbers | numbers, part-number | 20 |
 | u01-l08 | Mis kell on? | Clock times with `pool/veerand`; `hommikul, õhtul`; `Hommikul lähen ma tööle`; the two card questions; `kella üheksast kella viieni` | clock, time-l, ni, word-order | 20 |
 | u01-l09 | Esmaspäevast reedeni | Days with `-l` and `-st … -ni`; opening hours (`Pood on lahti…`); `Kui palju see maksab?` | | 18 |
 | u01-l10 | Minu nimi on… (story) | The speaking introduction as one connected text | | 18 |
@@ -720,40 +710,26 @@ introduction.
 | New words | 200 | 210 | 210 | 220 | 230 | 230 | 210 | 220 | 210 | 200 | 200 | 160 | 2,500 |
 | Patterns | 22 | 11 | 11 | 11 | 9 | 5 | 4 | 5 | 2 | 5 | 5 | 5 | 95 |
 
-Batches: units 1-3: 544 sentences, 620 words; 4-6: 1,040, 680; 7-9: 1,050, 640; 10-12: 979, 560.
+## 7. What a unit may use
 
-## 7. Rules for the four content batches
+A unit builds on everything the units before it introduce: their patterns (section 4), their anchor
+words and phrases (section 5), and the cast and places below. A change to a unit keeps these rules:
 
-**A batch may assume** everything units before it introduce: their patterns (section 4), their
-anchor words and their phrases (section 5), plus the cast and places below. Nothing else from
-earlier units: their other words are unknown to it.
+- It has the ladders listed here, with their ids and titles, each within two sentences of its count.
+- Each pattern comes in its listed ladder, with the note on the first sentence that uses it, and not
+  before.
+- It uses no anchor word, phrase or pattern of a later unit. If a natural sentence needs one, choose
+  another sentence.
+- It brings all of its anchor words. These, and every other new word, come in at least three
+  sentences of the unit.
+- A word that is no anchor belongs to the first unit that uses it; after that it is known.
 
-**A batch must:**
-- write exactly the ladders of its units, with the ids and titles here, each within ±2 sentences of
-  its count and each unit within ±5% of its total (unit 1 has 209 of 192, accepted). Units 4-12:
-  the new-word target wins over the sentence total. To reach it, a unit may lengthen ladders (up
-  to 25 sentences) and add step ladders, entered in its table here and its `unit.json`; its
-  sentence total then grows with them;
-- introduce every pattern in its listed ladder, with the note on the first sentence that uses it,
-  and use no pattern before that ladder;
-- introduce every anchor word of its units, each in at least three sentences of that unit;
-- keep each unit's new words within ±10% of its target, every new word in at least three
-  sentences of its unit;
-- use as fixed phrases only those listed for its units and earlier ones;
-- use the Harno phrasing listed for its units.
-
-**A batch must not** use an anchor word, a phrase or a pattern of a later unit. If a natural
-sentence needs one, choose another sentence.
-
-**When batches meet:** a non-anchor word introduced by two batches belongs to the earlier unit;
-in the later unit it is reuse. The content check then counts every unit again; a unit that has
-fallen more than 10% below its target is topped up by the batch that wrote it, with new words in
-its own fields.
+The content check holds the first three. The last two are for the writer to look at.
 
 ### Cast and places
 
-The first person `ma` is a generic adult newcomer who lives in Tallinn and is learning Estonian;
-details vary from sentence to sentence and never describe the real learner.
+The first person `ma` is an adult newcomer who lives in Tallinn and is learning Estonian. The details
+vary from sentence to sentence, so that `ma` is nobody in particular.
 
 | Name | Who |
 |---|---|

@@ -1,4 +1,4 @@
-"""The curriculum's checkable parts as content data: written from docs/curriculum.md, and
+"""The curriculum's checkable parts as content data: written from content/curriculum.md, and
 checked against it."""
 
 import json
@@ -44,7 +44,7 @@ def _diff(
                 name,
                 "",
                 "",
-                f"{what}: {key} differs from docs/curriculum.md ({REDO})",
+                f"{what}: {key} differs from content/curriculum.md ({REDO})",
                 "curriculum-doc",
             )
 
@@ -62,7 +62,7 @@ def compare(content: Content, doc: Path) -> list[Problem]:
                 pname,
                 "",
                 "",
-                f"lists other patterns, or in another order, than docs/curriculum.md ({REDO})",
+                f"lists other patterns, or in another order, than content/curriculum.md ({REDO})",
                 "curriculum-doc",
             )
         )
@@ -85,7 +85,7 @@ def compare(content: Content, doc: Path) -> list[Problem]:
                 content.name(have[uid].path),
                 "",
                 "",
-                "is a unit docs/curriculum.md does not have",
+                "is a unit content/curriculum.md does not have",
                 "curriculum-doc",
             )
         )

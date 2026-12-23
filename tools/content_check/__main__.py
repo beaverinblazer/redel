@@ -14,7 +14,7 @@ from .rules import check
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="content:check", description=__doc__)
     parser.add_argument("content", type=Path, help="the content folder")
-    parser.add_argument("--curriculum", type=Path, help="docs/curriculum.md, to compare against")
+    parser.add_argument("--curriculum", type=Path, help="content/curriculum.md, to compare against")
     args = parser.parse_args(argv)
 
     started = time.perf_counter()

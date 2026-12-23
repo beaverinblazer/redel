@@ -101,13 +101,13 @@ run = "gitleaks git --redact --verbose --no-banner --log-opts='--full-history HE
 [tasks."content:check"]
 description = "The content check over content/: format, parts, Vabamorf, the curriculum's rules"
 env = { PYTHONPATH = "tools" }
-run = "uv run --project tools --locked python -m content_check content --curriculum docs/curriculum.md"
+run = "uv run --project tools --locked python -m content_check content --curriculum content/curriculum.md"
 
 [tasks."content:curriculum"]
-description = "Writes content/patterns.json and the unit files from docs/curriculum.md"
+description = "Writes content/patterns.json and the unit files from content/curriculum.md"
 env = { PYTHONPATH = "tools" }
 run = [
-  "uv run --project tools --locked python -m content_check.curriculum docs/curriculum.md content",
+  "uv run --project tools --locked python -m content_check.curriculum content/curriculum.md content",
   "pnpm exec prettier --log-level warn --write content/patterns.json content/units/*/unit.json",
 ]
 

@@ -1,4 +1,4 @@
-"""Reads the machine-checkable parts of docs/curriculum.md: patterns, units, ladders, phrases,
+"""Reads the machine-checkable parts of content/curriculum.md: patterns, units, ladders, phrases,
 anchor words and length bands, in the shapes of content/patterns.json and unit.json."""
 
 import re
@@ -42,7 +42,7 @@ def _split_list(text: str) -> list[str]:
 
 
 def parse(text: str) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
-    """The patterns file and the unit files (by unit id) that docs/curriculum.md describes."""
+    """The patterns file and the unit files (by unit id) that content/curriculum.md describes."""
     lines = text.splitlines()
     bands = _length_bands(text)
     targets: dict[int, int] = {}
