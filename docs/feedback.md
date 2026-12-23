@@ -1,7 +1,7 @@
 # Feedback, the coffee link and the version
 
 "Give feedback" on Help takes a problem, an idea or a question; a folded "Report a problem" stands
-on a sentence's card, a pattern's page and a story. Both are one form: a few words and up to 5
+on a sentence's card (under its flag), a pattern's page and a story. Both are one form: a few words and up to 5
 files. It goes to [BugDrop](https://github.com/bugdrophq/bugdrop), a free service that makes a
 GitHub issue of it in this repository, `beaverinblazer/redel`, labelled `bug`, `enhancement` or
 `question` (and `bugdrop`, which the service adds). The title begins with "Redel:", so that a
@@ -23,7 +23,7 @@ Nothing of the service is loaded, and nothing is asked of it before Send.
   0×0, the site's address and "not sent".
 - A name after an `@` and a number after a `#` go out so that GitHub makes no link of them.
 
-Whoever changes any of this changes the words of the form and Help's "Feedback" too.
+Whoever changes any of this changes the words of the form and Help's "What is sent" too.
 
 A form with words or files not yet sent, or a message on its way, holds a new version back
 (`app/src/pwa/hold.ts`), since switching to it reloads the app. When a message can't be sent, the
@@ -122,5 +122,5 @@ public issue.
 
 **Another service.** The form knows only the type `Send`. Write the new service's request and its
 answers into `send.ts` and its address into `setting.ts`; then change `stand-in.ts`, `words.ts` and
-Help's "Feedback". BugDrop can also run on an account of one's own (`SELF_HOSTING.md` in its
+Help's "What is sent". BugDrop can also run on an account of one's own (`SELF_HOSTING.md` in its
 repository): then only the address changes.

@@ -4,7 +4,7 @@ import { BackLink } from "../BackLink";
 import { contentAudioUrl, type AudioPlayer, type AudioUrl } from "../card/audio";
 import { defaultPlayer, keyFormsOf, WordParts } from "../card/SentenceCard";
 import { errorName } from "../card/speak";
-import { splitSentence, wordsWithPunctuation } from "../card/words";
+import { SentenceWords } from "../card/SentenceWords";
 import type { Curriculum } from "../content/load";
 import { sentencesOf } from "../content/outline";
 import type { Sentence } from "../content/schema";
@@ -228,30 +228,13 @@ function StoryText(props: StoryScreenProps & { sentences: readonly Sentence[] })
                     class="story-sentence"
                     aria-current={current === at ? "true" : undefined}
                   >
-                    {wordsWithPunctuation(splitSentence(sentence.et, sentence.words)).map(
-                      (token, index) =>
-                        token.kind === "gap" ? (
-                          token.text
-                        ) : (
-                          <span key={index} class="story-word">
-                            <button
-                              type="button"
-                              class="word"
-                              aria-expanded={open?.sentence === at && open.word === token.index}
-                              onClick={() => {
-                                setOpen(
-                                  open?.sentence === at && open.word === token.index
-                                    ? undefined
-                                    : { sentence: at, word: token.index },
-                                );
-                              }}
-                            >
-                              {sentence.words[token.index]?.text}
-                            </button>
-                            {token.after}
-                          </span>
-                        ),
-                    )}{" "}
+                    <SentenceWords
+                      sentence={sentence}
+                      open={open?.sentence === at ? open.word : undefined}
+                      onOpen={(word) => {
+                        setOpen(word === undefined ? undefined : { sentence: at, word });
+                      }}
+                    />{" "}
                   </span>
                 );
               })}

@@ -99,6 +99,17 @@ describe("content loaded a unit at a time", () => {
     expect(screen.queryByText(/could not be loaded/)).toBeNull();
   });
 
+  it("Learn says so when Start cannot load the day's sentences", async () => {
+    const { loaders, source } = twoUnits();
+    loaders[1].mockImplementation(() => Promise.reject(new Error("offline")));
+    location.hash = "#/today";
+    render(<App storage={appStorage()} content={source} />);
+    expect(screen.queryByRole("alert")).toBeNull();
+    fireEvent.click(await screen.findByRole("button", { name: "Start" }));
+    expect((await screen.findByRole("alert")).textContent).toMatch(/could not be loaded/);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Learn");
+  });
+
   it("shows Progress once every unit is there", async () => {
     location.hash = "#/progress";
     render(<App storage={appStorage()} content={twoUnits().source} />);

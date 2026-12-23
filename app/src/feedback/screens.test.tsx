@@ -181,7 +181,7 @@ describe("“Report a problem”", () => {
     screen.getByText("A flag stays on this device and is sent nowhere.");
     screen.getByText("A report is sent to us, and anybody can read it.");
     fireEvent.click(screen.getByRole("button", { name: "Save flag" }));
-    screen.getByText("Flagged. It is kept on this device for a later fix.");
+    expect(document.querySelector(".card-flag")?.textContent).toContain("kept on this device");
     await waitFor(() => {
       expect([...storage.items.values()].join()).toContain('"flags":[{"sentenceId":"u01-l01-s01"');
     });

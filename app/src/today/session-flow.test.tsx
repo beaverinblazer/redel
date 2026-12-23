@@ -6,6 +6,7 @@ import { buildCurriculum } from "../content/load";
 import { emptyProgress } from "../progress/schema";
 import { loadProgress, saveProgress } from "../progress/store";
 import { LISTEN_FROM_BOX } from "../srs/rules";
+import { TAP_WAIT_MS } from "../card/SentenceCard";
 import { appStorage, cardCount, dayLine } from "../testing";
 import { UNDO_SECONDS } from "./TodayScreen";
 
@@ -73,6 +74,37 @@ afterEach(() => {
   location.hash = "";
 });
 
+describe("a double tap", () => {
+  /** A tap of a finger or the mouse, which a click made with a key is not. */
+  const tap = (name: string | RegExp) =>
+    act(() => {
+      fireEvent.click(button(name), { detail: 1 });
+    });
+
+  it("on a grade does not grade the next card, which stands at the same place", async () => {
+    let at = 1000;
+    vi.spyOn(performance, "now").mockImplementation(() => at);
+    await start();
+    at += TAP_WAIT_MS;
+    await tap(/^Good/);
+    expect(cardCount()).toBe("Card 2 of 3");
+    at += TAP_WAIT_MS - 1;
+    await tap(/^Good/);
+    expect(cardCount()).toBe("Card 2 of 3");
+    expect(Object.keys(stored().schedules)).toHaveLength(1);
+    at += 1;
+    await tap(/^Good/);
+    expect(cardCount()).toBe("Card 3 of 3");
+  });
+
+  it("does not end the session from the card that has just come", async () => {
+    vi.spyOn(performance, "now").mockReturnValue(1000);
+    await start();
+    await tap("End session");
+    expect(cardCount()).toBe("Card 1 of 3");
+  });
+});
+
 describe("a pattern opened from a card", () => {
   it("opens in a panel over the card; Escape closes it and the card is as it was, no sound replayed", async () => {
     await start();
@@ -103,6 +135,18 @@ describe("a pattern opened from a card", () => {
     expect(document.activeElement).toBe(close);
     fireEvent.keyDown(close, { key: "Tab", shiftKey: true });
     expect(document.activeElement).toBe(last);
+  });
+
+  it("the cross and the card behind it cannot be reached while it is open", async () => {
+    await start();
+    const cross = button("Leave the session for now");
+    const card = screen.getByRole("article");
+    fireEvent.click(screen.getByRole("link", { name: /New pattern: To be/ }));
+    for (const behind of [cross, card])
+      expect(behind.closest(".session")?.hasAttribute("inert")).toBe(true);
+    expect(screen.getByRole("dialog").closest(".session")).toBeNull();
+    fireEvent.click(button("Close"));
+    expect(cross.closest(".session")?.hasAttribute("inert")).toBe(false);
   });
 
   it("closes with Close, and no grade is taken while it is open", async () => {

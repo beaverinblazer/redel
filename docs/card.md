@@ -97,6 +97,8 @@ is given a sentence and a mode, and reports an answer.
   means in this mode (`GRADE_HELP`, the table in `docs/help.md`), so a misread Good does not move
   sentences on too fast. On a phone they stand at the bottom, in reach of the thumb. No days or weeks, which read as a promise. Help says how sentences come back (`docs/help.md`).
   After a Recall check the likely grade is outlined: Good for an exact match, another right wording, or one that only lacks ä, õ, ö, ü marks (the slip is named; a phone keyboard may not have them), Again otherwise. The learner may choose any.
+- **A word keeps the punctuation that touches it** on its line (`SentenceWords.tsx`, shared with the lists
+  and the story page).
 - **Flag**: the flag at the top of the card opens a note field, and closes it again; "Save flag"
   calls `onFlag`. It is always available, in every mode and before the answer. A flag stays on the
   device, and the card says so.

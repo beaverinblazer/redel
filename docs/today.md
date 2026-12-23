@@ -42,8 +42,8 @@ visit, and Help are `docs/help.md`.
      the reviews are under 100".
 - **Time estimate** (`srs/load.ts`): the session's cards times the learner's median seconds per
   card, over their 14 most recent days studied (each day's seconds over its cards, all devices
-  added up); 30 seconds a card before there is any history. Rounded to whole minutes, 1 at least; the two
-  parts of the day add up to the whole.
+  added up); 30 seconds a card before there is any history. Rounded to whole minutes, 1 at least; from 2
+  minutes the two parts of the day add up to the whole.
 - **In the session** each card is a `SentenceCard` in the mode the scheduler gives, headed with
   its unit and ladder ("Unit 6 · Toit · Restoranis"). On the first sentence of a ladder, shown
   as a new sentence, the ladder's title stands under the header as a small heading ("New
@@ -56,7 +56,11 @@ visit, and Help are `docs/help.md`.
 - **The top of a session** stands in place of the tabs: a cross, a bar, Undo's place and the count
   "8 of 24" ("Card 8 of 24" to a screen reader): the cards answered plus one, of those answered plus those left
   (an Again adds one to M). After a grade the page scrolls to the top and the focus moves to the
-  new card (a Recall card's field keeps it), so a grade tapped low on a long card plainly moves on.
+  new card (a Recall card's field keeps it), so a grade tapped low on a long card plainly
+  moves on.
+- **A double tap** never grades the next card, whose grades stand at the same place: a card drops
+  every tap in its first moment, and again when its text or answer shows (`TAP_WAIT_MS` = 400).
+  Keys and screen readers are not held.
 - **A pattern link** on the card opens the pattern in a panel over it (`docs/patterns.md`); closing
   it returns to the card as it was.
 - **Undo**: for `UNDO_SECONDS` = 5 after each grade, the top row, beside the count, says the grade with **Undo** (on a desk also `u`, or Ctrl/Cmd+Z when no field has text of its own to

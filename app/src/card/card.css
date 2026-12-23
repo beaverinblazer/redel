@@ -59,6 +59,11 @@ div.card-flag {
   margin-inline-end: -10px;
 }
 
+/* The words end at the page's edge, where the button's picture does. */
+div.card-flag .card-note {
+  margin-inline-end: 10px;
+}
+
 form.card-flag,
 .card-answer {
   display: grid;
@@ -116,6 +121,12 @@ form.card-flag,
 .card-note {
   color: var(--muted);
   font-size: var(--text-small);
+}
+
+/* A word and the punctuation that touches it stay on one line, unless they are wider than it. */
+.word-whole {
+  display: inline-block;
+  max-width: 100%;
 }
 
 /* A word is as wide as its letters; an invisible box gives it its 44px target. */
