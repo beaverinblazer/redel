@@ -241,6 +241,27 @@ describe("Help", () => {
       expect(text).toContain(said);
   });
 
+  it("says that the coffee link opens somebody else's website, only while there is one", () => {
+    const said = "The coffee link opens somebody else’s website.";
+    const text = () => screen.getByRole("region", { name: "What is sent" }).textContent;
+    open("#/help/privacy");
+    expect(text()).toContain(said);
+    cleanup();
+    open("#/help/privacy", { coffee: "" });
+    expect(text()).not.toContain(said);
+  });
+
+  it("tells who flags a sentence how to tell us instead, only while feedback is taken", () => {
+    const said =
+      /To tell us, .*open Report a problem there instead\. That is sent, and anybody can read it\./;
+    const text = () => screen.getByRole("region", { name: "Flagging a sentence" }).textContent;
+    open("#/help/flags");
+    expect(text()).toMatch(said);
+    cleanup();
+    open("#/help/flags", { feedback: undefined });
+    expect(text()).not.toMatch(said);
+  });
+
   it("ends with the version", () => {
     document.head.innerHTML = '<meta name="version" content="412 · 23 December 2026" />';
     open("#/help");
