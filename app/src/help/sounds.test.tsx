@@ -55,7 +55,7 @@ describe("the Sounds page", () => {
   it("opens at #/help/sounds, and Help links to it", () => {
     location.hash = "#/help";
     render(<App storage={appStorage()} content={fixtureCurriculum(1)} />);
-    const link = screen.getByRole("link", { name: /^Hear õ, ä, ö, ü/ });
+    const link = screen.getByRole("link", { name: "Sounds of Estonian" });
     expect(link.getAttribute("href")).toBe("#/help/sounds");
     cleanup();
     location.hash = "#/help/sounds";

@@ -10,9 +10,28 @@ export const SCREENS = [
 
 export type TabId = (typeof SCREENS)[number]["id"];
 
-/** Help's pages of their own, by name; every other `#/help/<id>` is a section of Help. */
-export const HELP_PAGES = { sounds: "Sounds", feedback: "Give feedback" } as const;
+/** The pages under Help, by their address (`#/help/keys`), each with its title. */
+export const HELP_PAGES = {
+  method: "The method",
+  sounds: "Sounds of Estonian",
+  grades: "Grades and when sentences come back",
+  keys: "Keyboard shortcuts",
+  backup: "Backup, moving and offline",
+  flags: "Flagging a sentence",
+  privacy: "What is sent",
+  feedback: "Give feedback",
+} as const;
 export type HelpPage = keyof typeof HELP_PAGES;
+
+/** Topics that once had an address of their own, and the page that holds each now. */
+const MOVED_TOPICS = new Map<string, HelpPage>([
+  ["pronunciation", "sounds"],
+  ["schedule", "grades"],
+  ["offline", "backup"],
+  ["exam", "method"],
+]);
+
+const isHelpPage = (id: string): id is HelpPage => Object.hasOwn(HELP_PAGES, id);
 
 /** Settings is reached from Learn, not from the tabs. */
 export const SETTINGS_SCREEN = { id: "settings", label: "Settings" } as const;
@@ -61,8 +80,9 @@ export function patternIdFromHash(hash: string): string | undefined {
   return screen === "patterns" && id ? decodeURIComponent(id) : undefined;
 }
 
-/** The page of its own a hash opens under Help (`#/help/sounds`), or undefined. */
+/** The page a hash opens under Help (`#/help/sounds`), or undefined for Help itself. */
 export function helpPageFromHash(hash: string): HelpPage | undefined {
   const [screen, id] = hash.replace(/^#\/?/, "").split("/");
-  return screen === "help" && (id === "sounds" || id === "feedback") ? id : undefined;
+  if (screen !== "help" || id === undefined) return undefined;
+  return isHelpPage(id) ? id : MOVED_TOPICS.get(id);
 }

@@ -20,7 +20,7 @@ const TRAIL_LENGTH = 30;
 
 const normal = (hash: string) => (hash === "" || hash === "#" || hash === "#/" ? "#/today" : hash);
 
-/** The page a hash shows: Help's topics are one page, so moving between them is not a step. */
+/** The page a hash shows: a topic's old address is the page that holds it now, so not a step. */
 function pageOf(hash: string): string {
   const h = normal(hash);
   if (screenFromHash(h) === "help") return `help/${helpPageFromHash(h) ?? ""}`;

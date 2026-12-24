@@ -140,8 +140,10 @@ card closes.
 - **Keys** work at a desk, but never while somebody types. A key with Ctrl, Cmd or Alt belongs to the
   browser, except Undo.
 - **Nothing is loaded from other sites:** no fonts, no scripts, no pictures. Cards have no pictures.
-- **A new topic in Help** is an entry in `HELP_SECTIONS` in `app/src/help/HelpScreen.tsx`. When a rule of
-  the app changes, look there whether Help still tells the truth.
+- **Help is a short list, and each topic is a page.** A new topic is a title in `HELP_PAGES` in
+  `app/src/screens.ts` and an entry in `HELP_TOPICS` in `app/src/help/HelpScreen.tsx`. An address that
+  goes away moves to `MOVED_TOPICS`, so that old links still work. When a rule of the app changes, look
+  whether Help still tells the truth.
 
 ### Big things load late
 

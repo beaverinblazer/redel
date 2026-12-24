@@ -11,7 +11,7 @@ import { saveFile, type SaveFile } from "./backup/saveFile";
 import { CoffeeAt } from "./feedback/Coffee";
 import { FeedbackTo, GiveFeedback } from "./feedback/Feedback";
 import type { Send } from "./feedback/send";
-import { HelpScreen, helpTopicFromHash } from "./help/HelpScreen";
+import { HelpScreen, HelpTopicPage, helpTopic } from "./help/HelpScreen";
 import { Intro } from "./help/Intro";
 import { SoundsPage } from "./help/SoundsPage";
 import { hasSeenIntro, markIntroSeen, needsHomeScreen } from "./help/first-run";
@@ -151,6 +151,7 @@ function Screens({
   const updating = useUpdate(update, inSession || screen === "story" || held);
   const takesFeedback = useContext(FeedbackTo) !== undefined;
   const helpPage = helpPageFromHash(hash);
+  const topic = helpTopic(helpPage);
   const isWriting = helpPage === "feedback" && takesFeedback;
   const downloaded = useDownload(download);
   const [device] = useState(() => deviceId(storage, () => crypto.randomUUID()));
@@ -242,9 +243,9 @@ function Screens({
         )}
         {helpPage === "sounds" && <SoundsPage back={back} />}
         {isWriting && <GiveFeedback back={back} />}
-        {screen === "help" && helpPage !== "sounds" && !isWriting && (
+        {topic && <HelpTopicPage topic={topic} back={back} />}
+        {screen === "help" && helpPage !== "sounds" && !isWriting && !topic && (
           <HelpScreen
-            topic={helpTopicFromHash(hash)}
             onIntro={() => {
               setIntro(true);
               scrollTo(0, 0);

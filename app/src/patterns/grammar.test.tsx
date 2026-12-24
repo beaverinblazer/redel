@@ -172,13 +172,13 @@ describe("Grammar at a glance", () => {
     expect(links.at(2)?.textContent).toBe("Title existentialRecognise only. Rule of existential.");
   });
 
-  it("is linked from Patterns and from Help, and keeps Patterns lit in the navigation", () => {
+  it("is linked from Patterns and from the method in Help, and keeps Patterns lit in the navigation", () => {
     open("#/patterns");
     expect(screen.getByRole("link", { name: "Grammar at a glance" }).getAttribute("href")).toBe(
       "#/grammar",
     );
     cleanup();
-    open("#/help");
+    open("#/help/method");
     expect(screen.getByRole("link", { name: "Grammar at a glance" }).getAttribute("href")).toBe(
       "#/grammar",
     );

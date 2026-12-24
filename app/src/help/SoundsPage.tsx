@@ -6,6 +6,7 @@ import { sounds } from "../content/sounds";
 import type { Back } from "../back";
 import { BackLink } from "../BackLink";
 import { Icon } from "../look/Icon";
+import { HELP_PAGES } from "../screens";
 import "./help.css";
 
 const TO_HELP: Back = { href: "#/help", label: "Help" };
@@ -58,7 +59,7 @@ export function SoundsPage({
   return (
     <div class="parts-of-screen">
       <BackLink back={back} />
-      <h1>Sounds of Estonian</h1>
+      <h1>{HELP_PAGES.sounds}</h1>
       <p>
         Each box holds words that differ in one sound. Play them one after another and say them
         after the voice. Stress the first syllable.

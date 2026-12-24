@@ -67,10 +67,21 @@ describe("Back", () => {
     });
   });
 
-  it("does not count moving between Help's topics as a step", () => {
-    expect(backFor(visit("#/settings", "#/help", "#/help/grades", "#/help/keys")).label).toBe(
-      "Settings",
-    );
+  it("from a topic goes back to Help, and from there to where Help was opened", () => {
+    const topic = visit("#/settings", "#/help", "#/help/keys");
+    expect(backFor(topic)).toEqual({ href: "#/help", label: "Help" });
+    expect(backFor(nextTrail(topic, "#/help", false)).label).toBe("Settings");
+  });
+
+  it("from Grammar at a glance goes back to the topic it was opened from", () => {
+    expect(backFor(visit("#/help", "#/help/method", "#/grammar"))).toEqual({
+      href: "#/help/method",
+      label: "The method",
+    });
+  });
+
+  it("does not count a topic's old address as another page", () => {
+    expect(backFor(visit("#/help", "#/help/grades", "#/help/schedule")).label).toBe("Help");
   });
 
   it("steps back one place at a time", () => {
@@ -85,7 +96,8 @@ describe("Back", () => {
     expect(backFor(visit("#/progress/u03")).href).toBe("#/progress");
     expect(backFor(visit("#/story/u01-l02")).href).toBe("#/today");
     expect(backFor(visit("#/help")).href).toBe("#/today");
-    expect(backFor(visit("#/help/sounds")).href).toBe("#/help");
+    for (const page of ["sounds", "keys", "schedule"])
+      expect(backFor(visit(`#/help/${page}`)).href, page).toBe("#/help");
     expect(backFor(visit("#/settings")).href).toBe("#/today");
   });
 

@@ -5,6 +5,7 @@ import { useContext, useEffect, useState } from "preact/hooks";
 import type { Back } from "../back";
 import { BackLink } from "../BackLink";
 import { Row } from "../look/Rows";
+import { HELP_PAGES } from "../screens";
 import type { About } from "./message";
 import type { Send } from "./send";
 import "./offer.css";
@@ -84,7 +85,7 @@ export const FeedbackRow = () =>
   useContext(FeedbackTo) === undefined ? null : (
     <Row
       icon="chat"
-      title="Give feedback"
+      title={HELP_PAGES.feedback}
       about="A problem, an idea or a question"
       href="#/help/feedback"
     />
@@ -94,7 +95,7 @@ export const FeedbackRow = () =>
 export const GiveFeedback = ({ back }: { back: Back }) => (
   <div class="parts-of-screen">
     <BackLink back={back} />
-    <h1>Give feedback</h1>
+    <h1>{HELP_PAGES.feedback}</h1>
     <LaterForm />
   </div>
 );

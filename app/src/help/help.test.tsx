@@ -1,9 +1,9 @@
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/preact";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/preact";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
 import { installOffer, type Device } from "../pwa/offers";
 import { appStorage, fixtureCurriculum, memoryStorage } from "../testing";
-import { HELP_SECTIONS, helpTopicFromHash } from "./HelpScreen";
+import { HELP_PAGES, helpPageFromHash } from "../screens";
 import { newSentences } from "./Intro";
 import { INTRO_SEEN_KEY, dayMinutes, introSteps } from "./first-run";
 
@@ -22,15 +22,6 @@ function open(storage = memoryStorage(), device: Device = desktop) {
   return storage;
 }
 
-/** Records the id of each element scrolled into view (jsdom has no scrolling of its own). */
-function spyOnScroll(): string[] {
-  const ids: string[] = [];
-  Element.prototype.scrollIntoView = function (this: Element) {
-    ids.push(this.id);
-  };
-  return ids;
-}
-
 const intro = () => screen.queryByRole("region", { name: "Introduction" });
 const heading = () => screen.getByRole("heading", { level: 1 }).textContent;
 const click = (name: string) => {
@@ -42,6 +33,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
   location.hash = "";
 });
 
@@ -171,6 +163,12 @@ describe("the Home Screen step", () => {
 });
 
 describe("Help", () => {
+  const openAt = (hash: string) => {
+    location.hash = hash;
+    return open(appStorage());
+  };
+  const part = (name: string) => screen.getByRole("region", { name }).textContent;
+
   it("is a tab of its own, with no Back", () => {
     location.hash = "#/help";
     open(appStorage());
@@ -187,55 +185,99 @@ describe("Help", () => {
     );
   });
 
-  it("covers the method, grades, keys, backup, offline, flags, exam practice and what is sent", () => {
-    location.hash = "#/help";
-    open(appStorage());
+  it("is a short list, each topic leading to a page of its own, with none of their text", () => {
+    openAt("#/help");
     const topics = within(screen.getByRole("navigation", { name: "Help topics" }))
       .getAllByRole("link")
-      .map((a) => a.textContent);
+      .map((a) => [a.textContent, a.getAttribute("href")]);
     expect(topics).toEqual([
-      "The method",
-      "Sounds of Estonian",
-      "What the grades mean",
-      "How sentences come back",
-      "Keyboard shortcuts",
-      "Backup and moving devices",
-      "Offline",
-      "Flagging a sentence",
-      "Exam practice",
-      "What is sent",
+      ["The method", "#/help/method"],
+      ["Sounds of Estonian", "#/help/sounds"],
+      ["Grades and when sentences come back", "#/help/grades"],
+      ["Keyboard shortcuts", "#/help/keys"],
+      ["Backup, moving and offline", "#/help/backup"],
+      ["Flagging a sentence", "#/help/flags"],
+      ["What is sent", "#/help/privacy"],
     ]);
-    for (const section of HELP_SECTIONS)
-      expect(screen.getByRole("region", { name: section.title })).toBeTruthy();
-    expect(screen.getByRole("region", { name: "Exam practice" }).textContent).toContain("Harno");
-    expect(screen.getByRole("region", { name: "Exam practice" }).textContent).toContain("Claude");
+    expect(document.querySelector(".help-section")).toBeNull();
   });
 
-  it("explains how sentences come back, reachable from the contents and its address", () => {
-    const scrolled = spyOnScroll();
-    location.hash = "#/help/schedule";
-    open(appStorage());
-    expect(scrolled).toEqual(["help-schedule"]);
-    expect(screen.getByRole("link", { name: "How sentences come back" }).getAttribute("href")).toBe(
-      "#/help/schedule",
-    );
-    const text = screen.getByRole("region", { name: "How sentences come back" }).textContent;
+  it.each(["method", "sounds", "grades", "keys", "backup", "flags", "privacy"] as const)(
+    "opens %s as one page: its title on top, Back to Help, and Help lit",
+    (id) => {
+      openAt(`#/help/${id}`);
+      expect(screen.getAllByRole("heading", { level: 1 }).map((h) => h.textContent)).toEqual([
+        HELP_PAGES[id],
+      ]);
+      expect(screen.getByRole("link", { name: "Back to Help" }).getAttribute("href")).toBe(
+        "#/help",
+      );
+      expect(screen.getByRole("link", { current: "page" }).textContent).toBe("Help");
+      expect(screen.queryByRole("navigation", { name: "Help topics" })).toBeNull();
+    },
+  );
+
+  it.each([
+    ["pronunciation", "Sounds of Estonian", "Long vowels"],
+    ["schedule", "Grades and when sentences come back", "How sentences come back"],
+    ["offline", "Backup, moving and offline", "Offline"],
+    ["exam", "The method", "Exam practice"],
+  ])("the old address of %s opens the page that holds it now", (id, title, part) => {
+    openAt(`#/help/${id}`);
+    expect(heading()).toBe(title);
+    expect(screen.getByRole("heading", { level: 2, name: part })).toBeTruthy();
+  });
+
+  it.each(["nothing", "constructor", "%"])("an unknown address, %s, opens Help", (id) => {
+    openAt(`#/help/${id}`);
+    expect(heading()).toBe("Help");
+  });
+
+  it("opens a page at its top", async () => {
+    openAt("#/help");
+    const scrolled = vi.fn();
+    vi.stubGlobal("scrollTo", scrolled);
+    fireEvent.click(screen.getByRole("link", { name: "Keyboard shortcuts" }));
+    await waitFor(() => {
+      expect(heading()).toBe("Keyboard shortcuts");
+    });
+    expect(scrolled).toHaveBeenLastCalledWith(0, 0);
+  });
+
+  it("explains the grades and the schedule on one page, each thing once", () => {
+    openAt("#/help/grades");
+    expect(part("What the grades mean")).toMatch(/Undo.*Continue/);
+    const text = part("How sentences come back");
+    expect(text).toContain("three cards later, in Read (in Listen after a missed Recall)");
     expect(text).toContain("1, 3, 7, 16, 35, 75, 150 days");
     expect(text).toContain("never stops coming");
     expect(text).toMatch(/Listen \(about day 4\).*Recall \(about day\s+27\)/);
+    expect(document.body.textContent.match(/three cards later/g)).toHaveLength(1);
   });
 
-  it("names the Learn tab, and tells of Undo, its keys and Continue", () => {
-    location.hash = "#/help";
-    open(appStorage());
-    const page = document.querySelector(".help")?.textContent ?? "";
-    expect(page).not.toMatch(/\bToday\b/);
-    expect(screen.getByRole("region", { name: "What the grades mean" }).textContent).toMatch(
-      /Undo.*Continue/,
+  it("explains backup, moving and offline on one page", () => {
+    openAt("#/help/backup");
+    expect(part("Backup")).toMatch(/only in this browser.*Export.*14 days/);
+    expect(part("Moving to another device")).toMatch(/Import….*latest answer wins.*Safari/);
+    expect(part("Offline")).toMatch(/about 70 MB.*never during a session.*Home Screen/);
+  });
+
+  it("ends the method with exam practice: Harno's tasks and Claude", () => {
+    openAt("#/help/method");
+    expect(part("Exam practice")).toMatch(/Harno.*Claude/);
+    expect(document.querySelector(".help-section:last-child h2")?.textContent).toBe(
+      "Exam practice",
     );
-    expect(screen.getByRole("region", { name: "Keyboard shortcuts" }).textContent).toContain(
-      "Undo the last grade",
-    );
+  });
+
+  it("names the Learn tab, never Today, and tells of Undo's keys", () => {
+    for (const id of Object.keys(HELP_PAGES)) {
+      openAt(`#/help/${id}`);
+      expect(document.querySelector("main")?.textContent, id).not.toMatch(/\bToday\b/);
+      cleanup();
+    }
+    openAt("#/help/keys");
+    expect(part("Keyboard shortcuts")).toContain("Undo the last grade");
   });
 
   it("opens the intro again, and closing it returns to Help", () => {
@@ -248,27 +290,10 @@ describe("Help", () => {
     expect(storage.getItem(INTRO_SEEN_KEY)).not.toBeNull();
   });
 
-  it("opens at the section its hash names", () => {
-    const scrolled = spyOnScroll();
-    location.hash = "#/help/keys";
-    open(appStorage());
-    expect(scrolled).toEqual(["help-keys"]);
-  });
-
-  it("scrolls to a topic each time its link is tapped, even when the hash already names it", () => {
-    const scrolled = spyOnScroll();
-    location.hash = "#/help/keys";
-    open(appStorage());
-    scrolled.length = 0;
-    const link = screen.getByRole("link", { name: "Keyboard shortcuts" });
-    fireEvent.click(link);
-    fireEvent.click(link);
-    expect(scrolled).toEqual(["help-keys", "help-keys"]);
-  });
-
-  it("names a section by its hash, so a link can open Help at it", () => {
-    expect(helpTopicFromHash("#/help/keys")).toBe("keys");
-    expect(helpTopicFromHash("#/help")).toBeUndefined();
-    expect(helpTopicFromHash("#/patterns/keys")).toBeUndefined();
+  it("names a page by its hash, only under Help", () => {
+    expect(helpPageFromHash("#/help/keys")).toBe("keys");
+    expect(helpPageFromHash("#/help")).toBeUndefined();
+    expect(helpPageFromHash("#/patterns/keys")).toBeUndefined();
+    expect(helpPageFromHash("#/help/constructor")).toBeUndefined();
   });
 });
