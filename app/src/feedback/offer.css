@@ -25,9 +25,31 @@
   outline: none;
 }
 
+/* With large letters the words go under the cup. */
 .coffee {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--touch);
-  color: var(--accent);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: 20px;
+  border-radius: var(--radius-card);
+  background: var(--highlight);
+  color: var(--highlight-text);
+}
+
+.coffee-words {
+  display: grid;
+  flex: 1 1 10rem;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.coffee .button {
+  flex: 1 0 100%;
+  border-color: transparent;
+  background: var(--highlight-text);
+  color: var(--highlight);
+}
+
+.coffee .button:focus-visible {
+  outline-color: var(--highlight-text);
 }

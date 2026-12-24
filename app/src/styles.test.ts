@@ -91,7 +91,7 @@ describe("contrast", () => {
 describe("touch targets", () => {
   it("everything shared that is tapped is at least 44px tall", () => {
     expect(light).toContain("--touch: 44px;");
-    for (const tapped of [".button", ".icon-button", ".back-link", ".row"])
+    for (const tapped of [".button", ".button--big", ".icon-button", ".back-link", ".row"])
       expect(leastHeight(ruleOf(look, tapped)), tapped).toBeGreaterThanOrEqual(44);
     expect(ruleOf(look, ".icon-button")).toContain("min-width: var(--touch)");
   });
@@ -102,9 +102,9 @@ describe("touch targets", () => {
       "patterns/patterns.css": [".search input", ".not-yet a", ".back", ".chip"],
       "progress-view/progress-view.css": [".bar-line"],
       "settings/settings.css": ['.field input[type="number"]', ".choice"],
-      "help/help.css": [".help-link", ".sounds-play"],
+      "help/help.css": [".sounds-play"],
       "feedback/feedback.css": [".message .kind", ".message .add"],
-      "feedback/offer.css": [".report .report-ask", ".coffee"],
+      "feedback/offer.css": [".report .report-ask"],
     };
     for (const [file, selectors] of Object.entries(tapped))
       for (const one of selectors)

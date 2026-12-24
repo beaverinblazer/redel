@@ -4,6 +4,7 @@ import { App, type AppProps } from "../App";
 import { SentenceCard } from "../card/SentenceCard";
 import { patternsCurriculum } from "../patterns/fixture";
 import type { Mode } from "../srs/schedule";
+import { HELP_PAGES } from "../screens";
 import { appStorage, ladderCurriculum } from "../testing";
 import { FeedbackTo, ReportProblem } from "./Feedback";
 import { lineOn } from "./message";
@@ -252,17 +253,36 @@ describe("Help", () => {
 describe("the coffee link", () => {
   const links = () => document.querySelectorAll(`a[href="${COFFEE}"]`);
 
+  it("is a card on Help that says Redel is free, just above the version", () => {
+    open("#/help");
+    const card = document.querySelector(".coffee");
+    expect(card?.querySelector("h2")?.textContent).toBe("Redel is free");
+    expect(card?.querySelector("p")?.textContent).toBe(
+      "No ads and no account. If it helps you, you can say thanks with a coffee.",
+    );
+    expect(card?.querySelector("svg.icon")).not.toBeNull();
+    expect(card?.querySelector("a.button.button--big")?.textContent).toBe("Buy me a coffee");
+    expect(card?.nextElementSibling?.textContent).toMatch(/^Version/);
+  });
+
   it("is one plain link on Help, and nothing of its page is loaded", () => {
     open("#/help");
     expect(links()).toHaveLength(1);
     const link = screen.getByRole("link", { name: "Buy me a coffee" });
+    expect(link.getAttribute("target")).toBe("_blank");
     expect(link.getAttribute("rel")).toBe("noreferrer");
     expect(document.querySelector("iframe, script, img")).toBeNull();
     expect(asked).not.toHaveBeenCalled();
   });
 
   it("is on no other screen, and never in a session or after it", () => {
-    for (const hash of ["today", "patterns", "progress", "settings", "help/feedback"]) {
+    for (const hash of [
+      "today",
+      "patterns",
+      "progress",
+      "settings",
+      ...Object.keys(HELP_PAGES).map((id) => `help/${id}`),
+    ]) {
       open(`#/${hash}`);
       expect(links(), hash).toHaveLength(0);
       cleanup();
@@ -300,9 +320,11 @@ describe("switched off", () => {
     const saysNothing = () => {
       expect(document.body.innerHTML).not.toMatch(/feedback|report|bugdrop|coffee/i);
     };
-    open("#/help", off);
-    saysNothing();
-    cleanup();
+    for (const page of ["", "/flags", "/privacy"]) {
+      open(`#/help${page}`, off);
+      saysNothing();
+      cleanup();
+    }
     open("#/today", off);
     start();
     saysNothing();

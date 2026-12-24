@@ -98,8 +98,8 @@ remove its app, and look at what it wrote: `git log origin/main`.
 
 While it is off, the app shows nothing about feedback.
 
-**The coffee link** in Help goes to `COFFEE_ADDRESS`. Nothing of that page is loaded. While the address is
-empty, there is no link.
+**The coffee card** at the end of Help has a link to `COFFEE_ADDRESS`. Nothing of that page is loaded.
+While the address is empty, there is no card.
 
 ## Trying it out
 

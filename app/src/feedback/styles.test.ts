@@ -5,6 +5,28 @@ import { readCss, ruleOf } from "../css-rules";
 const form = (selector: string) => ruleOf(readCss("feedback/feedback.css"), selector);
 const offer = (selector: string) => ruleOf(readCss("feedback/offer.css"), selector);
 
+describe("the styles of the coffee card", () => {
+  it("stands out in the highlight colours, its button in the same two the other way round", () => {
+    expect(offer(".coffee")).toMatch(
+      /background: var\(--highlight\);\s*color: var\(--highlight-text\);/,
+    );
+    expect(offer(".coffee .button")).toMatch(
+      /background: var\(--highlight-text\);\s*color: var\(--highlight\);/,
+    );
+  });
+
+  it("its button is as wide as the card", () => {
+    expect(offer(".coffee")).toContain("flex-wrap: wrap");
+    expect(offer(".coffee .button")).toContain("flex: 1 0 100%");
+  });
+
+  it("a focused button has its ring in a colour seen on the card", () => {
+    expect(offer(".coffee .button:focus-visible")).toContain(
+      "outline-color: var(--highlight-text)",
+    );
+  });
+});
+
 describe("the styles of the form", () => {
   it("a phone does not zoom in on the words: they are 16px", () => {
     expect(form(".message textarea")).toContain("font: var(--text-base)");
